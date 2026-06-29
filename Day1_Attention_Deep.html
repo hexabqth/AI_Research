@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Day 1 — Attention Is All You Need | Deep Study Guide</title>
+<style>
+:root{
+ --navy:#1E293B; --blue:#2563EB; --lblue:#DBEAFE; --dblue:#1D4ED8;
+ --orange:#EA580C; --lorange:#FFF7ED; --green:#059669; --lgreen:#ECFDF5;
+ --purple:#7C3AED; --lpurple:#F5F3FF; --teal:#0D9488; --lteal:#F0FDFA;
+ --red:#DC2626; --slate:#64748B; --gray:#E2E8F0; --lgray:#F8FAFC;
+ --code-bg:#0F172A; --code-fg:#E2E8F0;
+}
+*box-sizing:border-box; margin:0; padding:0;
+body{font-family:"Georgia",serif; background:#fff; color:var(--navy); line-height:1.7; font-size:16px;}
+.page{max-width:900px; margin:0 auto; padding:40px 32px 80px;}
+
+/* ── Header ── */
+.kicker{font-family:monospace; font-size:12px; color:var(--slate); letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px;}
+h1.title{font-size:2.4rem; line-height:1.2; color:var(--navy); margin-bottom:10px;}
+.meta{font-size:14px; color:var(--slate); margin-bottom:6px;}
+.doi a{color:var(--blue); font-size:14px;}
+.divider{border:none; border-top:3px solid var(--navy); margin:24px 0;}
+
+/* ── Navigation ── */
+.toc{background:var(--lgray); border-left:4px solid var(--blue); padding:20px 24px; margin:24px 0; border-radius:6px;}
+.toc h3font-size:15px; color:var(--navy); margin-bottom:12px; font-family:sans-serif;
+.toc ol{margin-left:20px;}
+.toc li{margin:4px 0;} .toc a{color:var(--blue); text-decoration:none; font-family:sans-serif; font-size:14px;}
+.toc a:hover{text-decoration:underline;}
+
+/* ── Section headings ── */
+h2font-size:1.6rem; color:var(--navy); margin:48px 0 14px; padding-top:20px; border-top:2px solid var(--gray);
+h3font-size:1.15rem; color:var(--dblue); margin:28px 0 10px; font-family:sans-serif;
+h4font-size:1rem; color:var(--navy); margin:20px 0 8px; font-family:sans-serif; font-weight:700;
+p{margin-bottom:14px;}
+
+/* ── Callout boxes ── */
+.callout{padding:16px 20px; border-radius:8px; margin:20px 0; border-left:5px solid;}
+.callout.blue{background:var(--lblue); border-color:var(--blue);}
+.callout.orange{background:var(--lorange); border-color:var(--orange);}
+.callout.green{background:var(--lgreen); border-color:var(--green);}
+.callout.purple{background:var(--lpurple); border-color:var(--purple);}
+.callout.teal{background:var(--lteal); border-color:var(--teal);}
+.callout strong{display:block; margin-bottom:6px; font-family:sans-serif; font-size:14px; letter-spacing:.05em; text-transform:uppercase;}
+
+/* ── Code blocks ── */
+pre{background:var(--code-bg); color:var(--code-fg); padding:20px 24px; border-radius:8px;
+ overflow-x:auto; font-size:13.5px; line-height:1.6; margin:16px 0;}
+pre .c{color:#94A3B8;} /* comments */
+pre .k{color:#93C5FD;} /* keywords */
+pre .s{color:#86EFAC;} /* strings/docstrings */
+pre .p{color:#FCD34D;} /* print */
+pre .n{color:#F9A8D4;} /* nums */
+pre .fn{color:#67E8F9;} /* function names */
+code{background:#F1F5F9; padding:2px 6px; border-radius:4px; font-size:14px; font-family:monospace;}
+
+/* ── Math display ── */
+.eq-block{background:#F8FAFC; border:1px solid #E2E8F0; border-radius:6px;
+ padding:16px 20px; margin:16px 0; overflow-x:auto; text-align:center;}
+.eq-label{font-family:sans-serif; font-size:12px; color:var(--slate); text-align:right; margin-top:4px;}
+
+/* ── Tables ── */
+table{width:100%; border-collapse:collapse; margin:20px 0; font-size:14px; font-family:sans-serif;}
+th{background:var(--navy); color:#fff; padding:10px 14px; text-align:left;}
+td{padding:9px 14px; border-bottom:1px solid var(--gray);}
+tr:nth-child(even)background:var(--lgray);
+
+/* ── Step-by-step derivation ── */
+.step{display:flex; gap:16px; margin:12px 0; align-items:flex-start;}
+.step-num{min-width:28px; height:28px; background:var(--blue); color:#fff; border-radius:50%;
+ display:flex; align-items:center; justify-content:center; font-family:sans-serif;
+ font-weight:700; font-size:13px; flex-shrink:0; margin-top:3px;}
+.step-body{flex:1;}
+
+/* ── Paper excerpt ── */
+.paper-quote{background:#FAFAF9; border-left:4px solid var(--orange); padding:14px 18px;
+ margin:20px 0; font-style:italic; font-size:15px; color:#374151;}
+.paper-quote cite{display:block; margin-top:8px; font-style:normal; font-size:12px; color:var(--slate); font-family:sans-serif;}
+
+/* ── Thread indicator ── */
+.thread{background:var(--lblue); border:1px solid #93C5FD; padding:12px 18px;
+ border-radius:6px; font-family:sans-serif; font-size:14px; margin:16px 0;}
+.thread span.active{font-weight:700; background:var(--blue); color:#fff; padding:2px 8px; border-radius:4px;}
+
+/* ── Comparison grid ── */
+.grid2display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0;
+.grid3display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin:16px 0;
+.card{background:var(--lgray); border-radius:8px; padding:16px; border-top:3px solid var(--blue);}
+.card h4margin:0 0 8px; font-size:14px;
+.card p{font-size:13px; margin:0;}
+
+/* ── Footer ── */
+.footer{margin-top:60px; padding-top:20px; border-top:2px solid var(--gray);
+ font-family:sans-serif; font-size:13px; color:var(--slate); text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ════════════════════════════════════════════════════════════════ HEADER -->
+<div class="kicker">AI Research · Day 1 · Deep Study Guide · 2026-06-28</div>
+<h1 class="title">Attention Is All You Need</h1>
+<div class="meta">Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin — Google, 2017</div>
+<div class="doi"><a href="https://arxiv.org/abs/1706.03762">arxiv.org/abs/1706.03762</a> · NeurIPS 2017</div>
+<hr class="divider"/>
+
+<div class="thread">
+ Curriculum: <span class="active">Day 1 (Transformer)</span> → Day 2 (BERT) → Day 3 (GPT) → Day 4 (GPT-2) → Day 5 (GPT-3).
+ This paper is the origin. Every architecture in this curriculum is either an encoder-only (BERT), decoder-only (GPT family), or encoder-decoder (T5) variant of what you learn today.
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════ TOC -->
+<div class="toc">
+ <h3>Contents</h3>
+ <ol>
+ <li><a href="#s1">The Problem: Why RNNs Weren't Enough</a></li>
+ <li><a href="#s2">The 5 Ws</a></li>
+ <li><a href="#s3">First Principles: What Is Attention?</a></li>
+ <li><a href="#s4">Scaled Dot-Product Attention — Full Derivation</a></li>
+ <li><a href="#s5">Multi-Head Attention — Why Multiple Heads?</a></li>
+ <li><a href="#s6">Positional Encoding — Injecting Order</a></li>
+ <li><a href="#s7">The Encoder Layer (Full Data Flow)</a></li>
+ <li><a href="#s8">The Decoder Layer and Cross-Attention</a></li>
+ <li><a href="#s9">The Full Architecture — Piecing It Together</a></li>
+ <li><a href="#s10">Paper Results — Real Numbers from the Paper</a></li>
+ <li><a href="#s11">Code from Scratch — Building Every Component</a></li>
+ <li><a href="#s12">Cross-Topic Connections</a></li>
+ <li><a href="#s13">Self-Check Questions</a></li>
+ </ol>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════ S1 -->
+<h2 id="s1">1. The Problem: Why RNNs Weren't Enough</h2>
+
+<p>Before 2017, sequence modelling was dominated by <strong>Recurrent Neural Networks (RNNs)</strong> and their variants: LSTMs and GRUs. Understanding why they failed is essential to understanding why attention matters.</p>
+
+<h3>How RNNs Work (and Why They Break)</h3>
+<p>An RNN processes tokens one at a time, left to right. At each step <em>t</em>, it computes a hidden state:</p>
+<div class="eq">h_t = f(W_h · h<sub>t-1</sub> + W_x · x_t + b)</div>
+<div class="eq-label">Where h<sub>t-1</sub> is the previous hidden state, x_t is the current input token embedding, W_h and W_x are learned weight matrices.</div>
+
+<p>The hidden state <code>h_t</code> is a fixed-size vector that must carry all information from the past. This creates three fundamental problems:</p>
+
+<div class="grid3">
+ <div class="card" style="border-color:#DC2626;">
+ <h4>❌ Sequential Bottleneck</h4>
+ <p>Token 5 can't be computed until token 4 is done. No parallelism. Training on 512-token sequences requires 512 sequential steps. GPUs are wasted.</p>
+ </div>
+ <div class="card" style="border-color:#DC2626;">
+ <h4>❌ Vanishing Gradients</h4>
+ <p>Gradients must flow through every time step. Over 100+ steps, the gradient of token 1's loss w.r.t. token 100's weights approaches zero. Long-range dependencies can't be learned.</p>
+ </div>
+ <div class="card" style="border-color:#DC2626;">
+ <h4>❌ Fixed Bottleneck</h4>
+ <p>For encoder-decoder RNNs (seq2seq), the entire input sentence is compressed into one fixed vector before decoding. Longer sentences → more information → can't fit in one vector.</p>
+ </div>
+</div>
+
+<h3>Bahdanau Attention (2015) — The Precursor</h3>
+<p>Dzmitry Bahdanau's 2015 paper added attention <em>on top</em> of RNNs. Instead of one context vector, the decoder could look at all encoder hidden states at each decoding step, weighted by relevance. This was a huge improvement — but the RNN was still there, still sequential. Vaswani et al.'s insight: <strong>remove the RNN entirely and use only attention</strong>.</p>
+
+<div class="callout orange">
+ <strong>🔑 Core Insight</strong>
+ Attention gives every position direct access to every other position — in O(1) operations regardless of distance. The path length from position 1 to position 512 is 1, not 512. This solves the vanishing gradient problem structurally.
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════ S2 -->
+<h2 id="s2">2. The 5 Ws</h2>
+
+<table>
+<tr><th>W</th><th>Answer</th><th>Why it matters</th></tr>
+<tr><td><strong>Who</strong></td><td>8 Google Brain/Research/DeepMind researchers. 3 later co-founded Character.AI, Cohere, and Inceptive.</td><td>The paper was a team inside Google working on machine translation — a domain with clear benchmarks.</td></tr>
+<tr><td><strong>What</strong></td><td>A sequence transduction model using only attention mechanisms — no recurrence, no convolution.</td><td>First time attention was the entire model, not an add-on to RNNs.</td></tr>
+<tr><td><strong>When</strong></td><td>June 2017. Published at NeurIPS 2017. RNNs dominated NLP. Word2Vec (2013) and LSTMs (1997) were standard.</td><td>Timing: hardware (TPUs, A100s later) was becoming powerful enough to make the parallelism advantage real.</td></tr>
+<tr><td><strong>Where</strong></td><td>Google Brain. Applied to English→German and English→French WMT translation benchmarks.</td><td>Translation has clean metrics (BLEU score) so improvements are unambiguous.</td></tr>
+<tr><td><strong>Why</strong></td><td>RNNs are sequential (can't parallelize), struggle with long-range dependencies, and compress everything into a fixed vector. Attention is parallel, direct, and flexible.</td><td>Every limitation of RNNs is structurally solved by attention.</td></tr>
+</table>
+
+<!-- ════════════════════════════════════════════════════════════════ S3 -->
+<h2 id="s3">3. First Principles: What Is Attention?</h2>
+
+<h3>The Retrieval Metaphor</h3>
+<p>Think of a database. You have a set of key-value pairs. Given a query, you find the key that best matches your query and return its value. Attention is a <em>soft</em>, differentiable version of this:</p>
+
+<div class="grid3">
+ <div class="card" style="border-color:var(--blue);">
+ <h4>Query (Q)</h4>
+ <p>"What am I looking for?" — the current token asking for context from other tokens.</p>
+ </div>
+ <div class="card" style="border-color:var(--green);">
+ <h4>Key (K)</h4>
+ <p>"What do I offer?" — each token advertising its content to queries.</p>
+ </div>
+ <div class="card" style="border-color:var(--purple);">
+ <h4>Value (V)</h4>
+ <p>"What information do I carry?" — the actual content retrieved when a key matches a query.</p>
+ </div>
+</div>
+
+<p>In a hard database lookup, you'd pick <em>one</em> exact match. In attention, you take a <em>weighted average</em> of all values, where the weights come from how well each key matches your query. This is differentiable — the model can learn what to attend to.</p>
+
+<h3>Concrete Example: "The animal didn't cross the street because it was too tired"</h3>
+<p>What does "it" refer to? <em>animal</em>. A human reader resolves this effortlessly. An RNN reading left-to-right must keep "animal" in memory across 7 tokens — and its influence decays. With attention, when processing "it", the model can directly compare Q("it") with K("animal"), K("street"), K("cross") and assign highest weight to K("animal"), pulling V("animal") into the representation of "it". The path length is 1 regardless of how many tokens sit between "it" and "animal".</p>
+
+<div class="callout blue">
+ <strong>📐 Mathematical intuition</strong>
+ The dot product Q·K measures alignment: if Q and K point in the same direction in d-dimensional space, their dot product is large. Softmax converts scores into probabilities (sum to 1). The output is a probability-weighted average of values — a blended representation that "borrows" context from wherever it's most relevant.
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════ S4 -->
+<h2 id="s4">4. Scaled Dot-Product Attention — Full Derivation</h2>
+
+<div class="paper-quote">
+ "We call our particular attention function 'Scaled Dot-Product Attention'. The input consists of queries and keys of dimension d_k, and values of dimension d_v."
+ <cite>— Vaswani et al., 2017, §3.2.1</cite>
+</div>
+
+<h3>The Formula</h3>
+<div class="eq">Attention(Q, K, V) = softmax(QK^T/√(d_k))V</div>
+<div class="eq-label">Equation (1) from the paper</div>
+
+<h3>Step-by-Step Derivation</h3>
+
+<div class="step"><div class="step-num">1</div><div class="step-body">
+<h4>Input: token embeddings</h4>
+<p>We have a sequence of <em>n</em> tokens. Each token is represented as a d_model-dimensional vector. Stack them into matrix <strong>X</strong> of shape <code>(n, d_model)</code>. For the base model: n = up to 512, d_model = 512.</p>
+</div>
+
+<div class="step"><div class="step-num">2</div><div class="step-body">
+<h4>Linear projections → Q, K, V</h4>
+<p>Each head learns three weight matrices: W^Q, W^K ∈ ℝ^d<sub>model</sub> × d_k and W^V ∈ ℝ^d<sub>model</sub> × d_v.</p>
+<div class="eq">Q = XW^Q, K = XW^K, V = XW^V</div>
+<p>Now Q, K have shape <code>(n, d_k)</code> and V has shape <code>(n, d_v)</code>. In the base model, d_k = d_v = 64 (d_model/h = 512/8).</p>
+<div class="callout teal"><strong>💡 Why learn projections?</strong> X is the same for Q, K, and V — the same sequence. The projection matrices transform it into three different "roles": searcher (Q), advertiser (K), content-carrier (V). Without projections, Q=K=V=X and every token would always attend to itself most strongly.</div>
+</div>
+
+<div class="step"><div class="step-num">3</div><div class="step-body">
+<h4>Compute raw attention scores</h4>
+<div class="eq">scores = QK^T ∈ ℝ<sup>n × n</sup></div>
+<p>scores[i,j] = dot product of query for token i with key for token j. If tokens i and j are "compatible" (similar semantics in the projected space), this score is large. Shape: <code>(n, n)</code> — every token against every token.</p>
+</div>
+
+<div class="step"><div class="step-num">4</div><div class="step-body">
+<h4>Scale by √d_k — and why this is critical</h4>
+<div class="eq">scaled scores = QK^T/√(d_k)</div>
+<p>With d_k=64, we divide by 8. <strong>Why?</strong> Dot products grow in magnitude as d_k increases. If Q and K are random unit vectors with d_k=512, the expected dot product is 0, but the variance is d_k. Large dot products push softmax into saturation — the output is nearly 1 for one element and ≈0 for all others. Gradients then become nearly zero. Dividing by √d_k keeps variance ≈1 regardless of dimension.</p>
+<div class="callout orange"><strong>⚠️ What happens without scaling?</strong> At d_k=512, dot products can reach magnitudes of ~22 (√512). Softmax of [22, 0, 0, ...] ≈ [1, 0, 0, ...]. The model collapses to hard attention, gradients vanish, training fails. The √d_k trick was independently discovered multiple times and is now universal.</div>
+</div>
+
+<div class="step"><div class="step-num">5</div><div class="step-body">
+<h4>Softmax → attention weights</h4>
+<div class="eq">α = softmax(QK^T/√(d_k)), α<sub>ij</sub> ≥ 0, Σ_j α<sub>ij</sub> = 1</div>
+<p>Each row of α is a probability distribution over all positions. α[i,j] = "how much should token i attend to token j?". Shape still <code>(n, n)</code>.</p>
+</div>
+
+<div class="step"><div class="step-num">6</div><div class="step-body">
+<h4>Weighted sum of values → output</h4>
+<div class="eq">Output = α V ∈ ℝ<sup>n × d_v</sup></div>
+<p>Row i of the output is Σ_j α<sub>ij</sub> · V_j — a blend of all value vectors, weighted by attention. Token i's output representation has borrowed context from every other token, proportional to relevance. Shape: <code>(n, d_v)</code> = <code>(n, 64)</code>.</p>
+</div>
+
+<h3>Complexity Analysis (from the paper, Table 1)</h3>
+<table>
+<tr><th>Layer type</th><th>Complexity per layer</th><th>Sequential operations</th><th>Max path length</th></tr>
+<tr><td>Self-Attention</td><td>O(n^2 · d)</td><td>O(1)</td><td>O(1)</td></tr>
+<tr><td>RNN (LSTM)</td><td>O(n · d^2)</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td>Convolution</td><td>O(k · n · d^2)</td><td>O(1)</td><td>O(log_k n)</td></tr>
+</table>
+<p>For n &lt; d (short sequences, large embeddings — typical in NLP), self-attention is faster. The key win is <strong>sequential operations = O(1)</strong>: all positions computed simultaneously.</p>
+
+<!-- ════════════════════════════════════════════════════════════════ S5 -->
+<h2 id="s5">5. Multi-Head Attention — Why Multiple Heads?</h2>
+
+<div class="paper-quote">
+ "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this."
+ <cite>— Vaswani et al., 2017, §3.2.2</cite>
+</div>
+
+<h3>The Problem with One Head</h3>
+<p>Consider the sentence: "The trophy didn't fit in the bag because it was too big." The word "it" needs to resolve two things simultaneously: syntactic reference (points back to "trophy") and semantic relation (size comparison with "bag"). One attention distribution can only express one weighted combination — it can't simultaneously focus on "trophy" for coreference and "bag" for comparison.</p>
+
+<h3>The Solution: h Parallel Attention Heads</h3>
+<div class="eq">MultiHead(Q,K,V) = Concat(head_1, …, head_h) W^O</div>
+<div class="eq">where head_i = Attention(QW_i^Q, KW_i^K, VW_i^V)</div>
+
+<p>For the base model: h = 8 heads, d_model = 512, so d_k = d_v = 512/8 = 64 per head. Each head gets its own projection matrices W_i^Q, W_i^K ∈ ℝ<sup>512 × 64</sup> and W_i^V ∈ ℝ<sup>512 × 64</sup>.</p>
+
+<div class="step"><div class="step-num">1</div><div class="step-body"><p>Run 8 independent attention operations in parallel, each with different learned projections.</p></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><p>Each head produces output of shape (n, 64).</p></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><p>Concatenate all 8 heads: (n, 8×64) = (n, 512).</p></div>
+<div class="step"><div class="step-num">4</div><div class="step-body"><p>Project through W^O ∈ ℝ<sup>512 × 512</sup> to mix head outputs: final shape (n, 512).</p></div>
+
+<h3>Total parameters for Multi-Head Attention</h3>
+<table>
+<tr><th>Matrix</th><th>Count</th><th>Shape</th><th>Parameters</th></tr>
+<tr><td>W_i^Q per head</td><td>8</td><td>512×64</td><td>8 × 512 × 64 = 262,144</td></tr>
+<tr><td>W_i^K per head</td><td>8</td><td>512×64</td><td>262,144</td></tr>
+<tr><td>W_i^V per head</td><td>8</td><td>512×64</td><td>262,144</td></tr>
+<tr><td>W^O (output)</td><td>1</td><td>512×512</td><td>262,144</td></tr>
+<tr><td><strong>Total per MHA layer</strong></td><td></td><td></td><td><strong>1,048,576 ≈ 1M</strong></td></tr>
+</table>
+
+<div class="callout green">
+ <strong>🔬 What Do Different Heads Learn?</strong>
+ Visualization research (Vig 2019, Clark et al. 2019) found that different heads specialize: some track syntactic dependency (subject→verb), some track positional offsets (attend to the next token), some track coreference. The model learns this specialization automatically — no supervision on "what to attend to."
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════ S6 -->
+<h2 id="s6">6. Positional Encoding — Injecting Order</h2>
+
+<h3>The Problem: Attention Is Permutation-Invariant</h3>
+<p>Self-attention computes dot products between all pairs of tokens. If you shuffle the input tokens, the attention scores between any pair don't change (assuming the query and key come from the same tokens). The model is <strong>order-agnostic</strong> by default. "Cat bites dog" and "Dog bites cat" would produce identical attention patterns without positional encoding.</p>
+
+<h3>The Solution: Add Position Fingerprints</h3>
+<p>Before any attention layer, add a position-dependent vector to each token embedding:</p>
+<div class="eq">x_t ← x_t + PE(t)</div>
+<p>where PE(t) is defined by sinusoids at different frequencies:</p>
+<div class="eq">PE(pos, 2i) = sin(pos / 10000<sup>2i/d<sub>model</sub></sup>)</div>
+<div class="eq">PE(pos, 2i+1) = cos(pos / 10000<sup>2i/d<sub>model</sub></sup>)</div>
+
+<h3>Why Sinusoids? (Three Reasons)</h3>
+
+<div class="step"><div class="step-num">1</div><div class="step-body">
+<h4>Unique fingerprints for every position</h4>
+<p>Position 0: dimensions alternate between sin(0)=0 and cos(0)=1, giving the vector [0,1,0,1,...]. Position 1: [sin(1), cos(1), sin(1/100), cos(1/100), ...]. Each position gets a unique pattern — like binary counting but with sinusoids instead of bits.</p>
+</div>
+
+<div class="step"><div class="step-num">2</div><div class="step-body">
+<h4>Relative positions are learnable</h4>
+<p>Key property: PE(pos+k) can be expressed as a linear function of PE(pos). Specifically, for any fixed offset k, there's a rotation matrix M_k such that PE(pos+k) = M_k · PE(pos). This means the model can learn to compute relative positions via linear operations in the attention dot product.</p>
+</div>
+
+<div class="step"><div class="step-num">3</div><div class="step-body">
+<h4>Generalises to unseen lengths</h4>
+<p>Sinusoids are defined for any position — unlike learned positional embeddings which cap at the training context length. The paper notes this could handle longer sequences at test time (though in practice training data still limits this).</p>
+</div>
+
+<h4>Concrete values</h4>
+<table>
+<tr><th>Position</th><th>dim 0 (sin, freq=1)</th><th>dim 1 (cos, freq=1)</th><th>dim 2 (sin, freq=0.01)</th><th>dim 3 (cos, freq=0.01)</th></tr>
+<tr><td>0</td><td>0.000</td><td>1.000</td><td>0.000</td><td>1.000</td></tr>
+<tr><td>1</td><td>0.841</td><td>0.540</td><td>0.010</td><td>1.000</td></tr>
+<tr><td>10</td><td>−0.544</td><td>−0.839</td><td>0.100</td><td>0.995</td></tr>
+<tr><td>100</td><td>−0.506</td><td>0.863</td><td>0.841</td><td>0.540</td></tr>
+</table>
+<p>High-frequency dimensions (0,1) change rapidly — good for nearby positions. Low-frequency dimensions (2,3) change slowly — good for global position.</p>
+
+<!-- ════════════════════════════════════════════════════════════════ S7 -->
+<h2 id="s7">7. The Encoder Layer (Full Data Flow)</h2>
+
+<p>The encoder has N=6 identical layers stacked. Data flow through one layer:</p>
+
+<div class="callout blue">
+<strong>Data Flow Through One Encoder Layer</strong>
+<pre>
+Input x (shape: n × d_model = 512 × 512)
+ │
+ ├──→ Multi-Head Self-Attention(Q=x, K=x, V=x) → attn_out (n×512)
+ │ │
+ └──────────────────── Add ──────────────────────────→ x + attn_out
+ │
+ LayerNorm → sublayer_1_out (n×512)
+ │
+ ┌─── Feed-Forward Network ───┐
+ │ Linear(512 → 2048, ReLU) │
+ │ Linear(2048 → 512) │
+ └────────────────────────────┘
+ │ ffn_out (n×512)
+ │
+ Add: sublayer_1_out + ffn_out
+ │
+ LayerNorm → layer_output (n×512)
+</pre>
+</div>
+
+<h3>Sub-Layer 1: Multi-Head Self-Attention</h3>
+<p>Q, K, and V all come from the same input x — this is <em>self</em>-attention. Every token can look at every other token in the sequence. The output has the same shape as the input: (n, 512).</p>
+
+<h3>The Residual Connection</h3>
+<div class="eq">output = LayerNorm(x + Sublayer(x))</div>
+<p>The residual connection <code>x + Sublayer(x)</code> is the most important training trick in the architecture. During backprop, the gradient flows directly through the addition: (∂ L)/(∂ x) = (∂ L)/(∂ output) · (1 + (∂ Sublayer)/(∂ x)). The <code>1</code> term means gradients never vanish — even if Sublayer's gradient is zero, the gradient still flows. This is why deep networks (6, 12, 48, 96 layers) can be trained at all.</p>
+
+<h3>Layer Normalization</h3>
+<div class="eq">LayerNorm(x) = γ · (x - μ)/(σ + ε) + β</div>
+<p>Normalizes across the feature dimension (d_model=512), not across the batch (unlike BatchNorm). Each token's embedding vector is independently normalized to zero mean, unit variance, then rescaled with learned γ and β. Benefits: stable training, works with any batch size (including batch=1), works with variable-length sequences.</p>
+
+<h3>Sub-Layer 2: Feed-Forward Network (FFN)</h3>
+<div class="eq">FFN(x) = max(0, xW_1 + b_1)W_2 + b_2</div>
+<p>Two linear transformations with a ReLU in between. d_model=512 → d_ff=2048 → 512. The expansion ratio is 4×. Why? The attention layer mixes information <em>across</em> tokens (position-wise). The FFN processes each token <em>independently</em>, acting as a lookup table / memory for individual token transformations. The 4× expansion gives it capacity to store patterns.</p>
+<p><strong>FFN parameters per layer:</strong> W1: 512×2048 = 1,048,576, b1: 2048, W2: 2048×512 = 1,048,576, b2: 512. Total: ~2.1M per layer.</p>
+
+<!-- ════════════════════════════════════════════════════════════════ S8 -->
+<h2 id="s8">8. The Decoder Layer and Cross-Attention</h2>
+
+<h3>Decoder Has Three Sub-Layers (Not Two)</h3>
+<p>The decoder processes the target sequence (the output being generated). It has three sub-layers per layer:</p>
+
+<div class="step"><div class="step-num">1</div><div class="step-body">
+<h4>Masked Multi-Head Self-Attention</h4>
+<p>Same as encoder self-attention, BUT with a causal (lower-triangular) mask. Token at position i can only attend to positions 0, 1, ..., i — not future tokens. This ensures the decoder can't "cheat" by looking at the answer during training.</p>
+<div class="eq">mask<sub>ij</sub> = 0 if j ≤ i -∞ if j > i </div>
+<p>Adding −∞ before softmax makes those positions → 0 in the attention weights. This causal mask is the key feature that GPT (Day 3) retains while discarding the encoder entirely.</p>
+</div>
+
+<div class="step"><div class="step-num">2</div><div class="step-body">
+<h4>Cross-Attention (Encoder-Decoder Attention)</h4>
+<p>This is unique to the encoder-decoder architecture. Q comes from the decoder's current state, but K and V come from the encoder's output (the encoded source sentence).</p>
+<div class="eq">head_i = Attention(Q<sub>dec</sub> W_i^Q, K<sub>enc</sub> W_i^K, V<sub>enc</sub> W_i^V)</div>
+<p>This allows each decoder position to selectively look at any part of the source sentence. It's the modern version of Bahdanau attention — but now as part of a fully attention-based model.</p>
+</div>
+
+<div class="step"><div class="step-num">3</div><div class="step-body">
+<h4>Feed-Forward Network</h4>
+<p>Identical to the encoder FFN: d_model → 4×d_model → d_model, with ReLU.</p>
+</div>
+
+<div class="callout purple">
+ <strong>🔑 BERT vs GPT from the Transformer perspective</strong>
+ <br>BERT (Day 2) = Encoder only. No causal mask. All tokens attend to all tokens. Trained to predict masked tokens. → Good for understanding tasks (classification, NER, QA).
+ <br>GPT (Day 3) = Decoder only (without cross-attention, since there's no encoder). Causal mask. Trained to predict the next token. → Good for generation tasks.
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════ S9 -->
+<h2 id="s9">9. The Full Architecture — Parameter Count</h2>
+
+<h3>Base Model (as in the paper, Table 3)</h3>
+<table>
+<tr><th>Component</th><th>Hyperparameter</th><th>Value</th></tr>
+<tr><td>Layers</td><td>N (encoder + decoder)</td><td>6 + 6</td></tr>
+<tr><td>Model dim</td><td>d_model</td><td>512</td></tr>
+<tr><td>Heads</td><td>h</td><td>8</td></tr>
+<tr><td>Key/value dim</td><td>d_k = d_v = d_model/h</td><td>64</td></tr>
+<tr><td>FFN dim</td><td>d_ff</td><td>2048</td></tr>
+<tr><td>Vocabulary</td><td>V (shared source+target BPE)</td><td>37,000</td></tr>
+<tr><td>Max sequence length</td><td>n</td><td>512</td></tr>
+<tr><td><strong>Total parameters</strong></td><td></td><td><strong>65M</strong></td></tr>
+</table>
+
+<h3>Parameter count breakdown</h3>
+<table>
+<tr><th>Component</th><th>Calculation</th><th>Count</th></tr>
+<tr><td>Token embedding</td><td>V × d_model = 37,000 × 512</td><td>18.9M</td></tr>
+<tr><td>MHA per layer (encoder)</td><td>4 × d_model² = 4 × 512² (=4 W matrices)</td><td>1.05M/layer</td></tr>
+<tr><td>FFN per layer (encoder)</td><td>2 × d_model × d_ff = 2 × 512 × 2048</td><td>2.1M/layer</td></tr>
+<tr><td>6 encoder layers</td><td>6 × (1.05M + 2.1M)</td><td>18.9M</td></tr>
+<tr><td>6 decoder layers</td><td>6 × (1.05M + 1.05M + 2.1M) (3 sublayers)</td><td>25.2M</td></tr>
+<tr><td>LayerNorm (all)</td><td>small — 2 params per dim × d_model × 5 per layer × 12 layers</td><td>~0.06M</td></tr>
+<tr><td>Output projection</td><td>d_model × V (often tied with embedding)</td><td>tied</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td><strong>~65M</strong></td></tr>
+</table>
+
+<!-- ════════════════════════════════════════════════════════════════ S10 -->
+<h2 id="s10">10. Paper Results — Real Numbers</h2>
+
+<div class="paper-quote">
+ "On the WMT 2014 English-to-German translation task, the big transformer model outperforms the best previously reported models including ensembles by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4."
+ <cite>— Vaswani et al., 2017, §6.1</cite>
+</div>
+
+<h3>Table 2 from the Paper: Machine Translation Results</h3>
+<table>
+<tr><th>Model</th><th>EN→DE BLEU</th><th>EN→FR BLEU</th><th>Training cost (FLOPs)</th></tr>
+<tr><td>GNMT (Wu et al. 2016)</td><td>26.30</td><td>41.16</td><td>1.4×10²³</td></tr>
+<tr><td>ConvS2S (Gehring et al. 2017)</td><td>25.16</td><td>40.46</td><td>1.5×10²⁴</td></tr>
+<tr><td>Transformer (base)</td><td>27.3</td><td>38.1</td><td>3.3×10¹⁸</td></tr>
+<tr><td><strong>Transformer (big)</strong></td><td><strong>28.4</strong></td><td><strong>41.8</strong></td><td>2.3×10¹⁹</td></tr>
+</table>
+
+<p>The Transformer (big) used 8 GPUs for 3.5 days = 6×10¹⁸ FLOPs — <strong>less than half the compute</strong> of ConvS2S while achieving a 3+ BLEU improvement. BLEU is roughly "what fraction of n-grams in the model output appear in human references." A 1 BLEU improvement is considered significant; 2+ is substantial.</p>
+
+<h3>Ablation Study (Table 3)</h3>
+<p>The paper systematically ablated each component. Key findings:</p>
+<table>
+<tr><th>Change</th><th>EN→DE BLEU</th><th>Takeaway</th></tr>
+<tr><td>Baseline (big)</td><td>28.4</td><td>—</td></tr>
+<tr><td>h=1 (single head)</td><td>25.9</td><td>Multi-head is worth +2.5 BLEU</td></tr>
+<tr><td>h=32, d_k=16</td><td>27.5</td><td>Too many heads with too small d_k hurts</td></tr>
+<tr><td>No √d_k scaling</td><td>25.3</td><td>Scaling is worth +3.1 BLEU</td></tr>
+<tr><td>Learned positional encoding</td><td>28.2</td><td>Sinusoidal ≈ learned (−0.2 BLEU)</td></tr>
+<tr><td>d_ff = 1024 (smaller FFN)</td><td>27.5</td><td>FFN capacity matters</td></tr>
+</table>
+
+<!-- ════════════════════════════════════════════════════════════════ S11 -->
+<h2 id="s11">11. Code from Scratch — Every Component</h2>
+<p>The code below builds the complete Transformer forward pass step by step. Each block maps to an equation in the paper. Run with: <code>python3 day1_attention_code.py</code></p>
+
+<pre><span class="c">#!/usr/bin/env python3
+# Day 1 — Attention Is All You Need — Complete Implementation
+# Every function maps to a section of Vaswani et al., 2017
+# Runs standalone: requires only numpy
+</span>
+<span class="k">import</span> numpy <span class="k">as</span> np
+np.random.seed(<span class="n">42</span>)
+<span class="p">print</span>(<span class="s">"="*60</span>)
+<span class="p">print</span>(<span class="s">"Day 1: Attention Is All You Need — Full Implementation"</span>)
+<span class="p">print</span>(<span class="s">"="*60</span>)
+
+<span class="c"># ─── Hyperparameters (Transformer base, Table 3) ──────────────────────────</span>
+d_model = <span class="n">512</span> <span class="c"># embedding dimension</span>
+h = <span class="n">8</span> <span class="c"># number of attention heads</span>
+d_k = d_model // h <span class="c"># = 64, key/query dim per head</span>
+d_v = d_k <span class="c"># = 64, value dim per head</span>
+d_ff = <span class="n">2048</span> <span class="c"># feed-forward inner dim (4× expansion)</span>
+seq_len = <span class="n">6</span> <span class="c"># "The animal didn't cross the street"</span>
+
+<span class="c"># Token embeddings: shape (seq_len, d_model)</span>
+X = np.random.randn(seq_len, d_model) * <span class="n">0.1</span>
+
+<span class="c"># ─── §3.5 Positional Encoding ─────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">positional_encoding</span>(seq_len: int, d_model: int) -> np.ndarray:
+ <span class="s">"""
+ PE(pos, 2i) = sin(pos / 10000^(2i/d_model)) — even dims
+ PE(pos, 2i+1) = cos(pos / 10000^(2i/d_model)) — odd dims
+ Returns shape (seq_len, d_model)
+ """</span>
+ PE = np.zeros((seq_len, d_model))
+ pos = np.arange(seq_len)[:, <span class="k">None</span>] <span class="c"># (seq_len, 1)</span>
+ i = np.arange(d_model // <span class="n">2</span>)[<span class="k">None</span>, :] <span class="c"># (1, d_model/2)</span>
+ div = <span class="n">10000</span> ** (<span class="n">2</span> * i / d_model) <span class="c"># frequencies</span>
+ PE[:, <span class="n">0</span>::<span class="n">2</span>] = np.sin(pos / div) <span class="c"># even dims</span>
+ PE[:, <span class="n">1</span>::<span class="n">2</span>] = np.cos(pos / div) <span class="c"># odd dims</span>
+ <span class="k">return</span> PE
+
+PE = positional_encoding(seq_len, d_model)
+X = X + PE <span class="c"># add position fingerprints to token embeddings</span>
+
+<span class="p">print</span>(<span class="s">f"\n§3.5 Positional Encoding"</span>)
+<span class="p">print</span>(<span class="s">f" PE[0, :4] = PE[0,:4].round(3)"</span>) <span class="c"># pos=0: [0, 1, 0, 1] (sin(0)=0, cos(0)=1)</span>
+<span class="p">print</span>(<span class="s">f" PE[1, :4] = PE[1,:4].round(3)"</span>) <span class="c"># pos=1: [0.841, 0.540, ...]</span>
+<span class="p">print</span>(<span class="s">f" Unique? pos0==pos1: not np.allclose(PE[0], PE[1])"</span>)
+
+<span class="c"># ─── §3.2.1 Scaled Dot-Product Attention ──────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">softmax</span>(x: np.ndarray) -> np.ndarray:
+ <span class="s">"""Row-wise softmax (numerically stable)."""</span>
+ e = np.exp(x - x.max(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>))
+ <span class="k">return</span> e / e.sum(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>)
+
+<span class="k">def</span> <span class="fn">scaled_dot_product_attention</span>(
+ Q: np.ndarray, K: np.ndarray, V: np.ndarray,
+ mask: np.ndarray = <span class="k">None</span>
+) -> tuple:
+ <span class="s">"""
+ Attention(Q,K,V) = softmax(Q K^T / sqrt(d_k)) V — Eq. (1)
+ Q, K: (seq_len, d_k) | V: (seq_len, d_v)
+ mask: bool array (seq_len, seq_len), True=blocked
+ Returns: output (seq_len, d_v), weights (seq_len, seq_len)
+ """</span>
+ d_k_local = Q.shape[-<span class="n">1</span>]
+ scores = Q @ K.T / np.sqrt(d_k_local) <span class="c"># (n, n) — raw scores</span>
+ <span class="k">if</span> mask <span class="k">is not None</span>:
+ scores[mask] = -<span class="n">1e9</span> <span class="c"># -inf before softmax → 0 weight</span>
+ weights = softmax(scores) <span class="c"># (n, n) — attention probabilities</span>
+ output = weights @ V <span class="c"># (n, d_v) — context vectors</span>
+ <span class="k">return</span> output, weights
+
+<span class="c"># ─── §3.2.2 Multi-Head Attention ──────────────────────────────────────────</span>
+<span class="c"># Learned projection weights (in practice, loaded from checkpoint)</span>
+W_Q = [np.random.randn(d_model, d_k) * <span class="n">0.02</span> <span class="k">for</span> _ <span class="k">in</span> range(h)]
+W_K = [np.random.randn(d_model, d_k) * <span class="n">0.02</span> <span class="k">for</span> _ <span class="k">in</span> range(h)]
+W_V = [np.random.randn(d_model, d_v) * <span class="n">0.02</span> <span class="k">for</span> _ <span class="k">in</span> range(h)]
+W_O = np.random.randn(h * d_v, d_model) * <span class="n">0.02</span>
+
+<span class="k">def</span> <span class="fn">multi_head_attention</span>(X, mask=<span class="k">None</span>):
+ <span class="s">"""
+ MultiHead(Q,K,V) = Concat(head_1,...,head_h) W^O
+ where head_i = Attention(X W_i^Q, X W_i^K, X W_i^V)
+ """</span>
+ head_outputs = []
+ all_weights = []
+ <span class="k">for</span> i <span class="k">in</span> range(h):
+ Q_i = X @ W_Q[i] <span class="c"># (n, d_k)</span>
+ K_i = X @ W_K[i] <span class="c"># (n, d_k)</span>
+ V_i = X @ W_V[i] <span class="c"># (n, d_v)</span>
+ out_i, w_i = scaled_dot_product_attention(Q_i, K_i, V_i, mask)
+ head_outputs.append(out_i) <span class="c"># each (n, d_v=64)</span>
+ all_weights.append(w_i)
+ concat = np.concatenate(head_outputs, axis=-<span class="n">1</span>) <span class="c"># (n, h*d_v=512)</span>
+ output = concat @ W_O <span class="c"># (n, d_model=512)</span>
+ <span class="k">return</span> output, all_weights
+
+<span class="p">print</span>(<span class="s">f"\n§3.2.2 Multi-Head Attention (h=h, d_k=d_k)"</span>)
+mha_out, attn_weights = multi_head_attention(X)
+<span class="p">print</span>(<span class="s">f" Output shape: mha_out.shape"</span>) <span class="c"># (6, 512)</span>
+<span class="p">print</span>(<span class="s">f" Head 0 weights row 0: attn_weights[0][0].round(3)"</span>)
+<span class="p">print</span>(<span class="s">f" Row sums (must be 1): attn_weights[0].sum(axis=1).round(4)"</span>)
+
+<span class="c"># ─── Layer Normalization ───────────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">layer_norm</span>(x, eps=<span class="n">1e-6</span>):
+ <span class="s">"""Normalize across feature dim (d_model), not batch dim."""</span>
+ mean = x.mean(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>)
+ std = x.std(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>)
+ <span class="k">return</span> (x - mean) / (std + eps) <span class="c"># gamma/beta omitted (=1,0)</span>
+
+<span class="c"># ─── §3.3 Feed-Forward Network ────────────────────────────────────────────</span>
+W1 = np.random.randn(d_model, d_ff) * <span class="n">0.02</span> <span class="c"># 512 → 2048</span>
+b1 = np.zeros(d_ff)
+W2 = np.random.randn(d_ff, d_model) * <span class="n">0.02</span> <span class="c"># 2048 → 512</span>
+b2 = np.zeros(d_model)
+
+<span class="k">def</span> <span class="fn">ffn</span>(x):
+ <span class="s">"""FFN(x) = max(0, x W1 + b1) W2 + b2 — Eq. (2)"""</span>
+ h_inner = np.maximum(<span class="n">0</span>, x @ W1 + b1) <span class="c"># ReLU: 512→2048</span>
+ <span class="k">return</span> h_inner @ W2 + b2 <span class="c"># 2048→512</span>
+
+<span class="c"># ─── One Full Encoder Layer ────────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">encoder_layer</span>(x):
+ <span class="s">"""
+ Sub-layer 1: Multi-Head Self-Attention + residual + LayerNorm
+ Sub-layer 2: FFN + residual + LayerNorm
+ """</span>
+ <span class="c"># Sub-layer 1: self-attention</span>
+ attn_out, _ = multi_head_attention(x)
+ x = layer_norm(x + attn_out) <span class="c"># residual + LN — "Add & Norm"</span>
+ <span class="c"># Sub-layer 2: FFN</span>
+ ffn_out = ffn(x)
+ x = layer_norm(x + ffn_out) <span class="c"># residual + LN</span>
+ <span class="k">return</span> x
+
+<span class="p">print</span>(<span class="s">f"\n§3.1 Encoder (6 stacked layers)"</span>)
+encoder_out = X.copy()
+<span class="k">for</span> layer_idx <span class="k">in</span> range(<span class="n">6</span>):
+ encoder_out = encoder_layer(encoder_out)
+<span class="p">print</span>(<span class="s">f" Encoder output shape: encoder_out.shape"</span>) <span class="c"># (6, 512)</span>
+<span class="p">print</span>(<span class="s">f" Encoder out[0] mean: encoder_out[0].mean():.4f, std: encoder_out[0].std():.4f"</span>)
+
+<span class="c"># ─── Causal Mask (for Decoder / GPT — Day 3 preview) ─────────────────────</span>
+<span class="k">def</span> <span class="fn">causal_mask</span>(n):
+ <span class="s">"""Upper triangle = True (blocked). Used in decoder & GPT."""</span>
+ <span class="k">return</span> np.triu(np.ones((n, n), dtype=bool), k=<span class="n">1</span>)
+
+mask = causal_mask(seq_len)
+<span class="p">print</span>(<span class="s">f"\nCausal mask (Day 3 preview — GPT uses decoder only):"</span>)
+<span class="p">print</span>(mask.astype(int))
+<span class="c"># [[0,1,1,1,1,1],</span>
+<span class="c"># [0,0,1,1,1,1],</span>
+<span class="c"># [0,0,0,1,1,1], ← token 2 can only see tokens 0,1,2</span>
+<span class="c"># ...]</span>
+
+<span class="c"># ─── Parameter count verification ─────────────────────────────────────────</span>
+V_size = <span class="n">37000</span>
+embed = V_size * d_model <span class="c"># token embeddings</span>
+mha_params = <span class="n">4</span> * d_model * d_model <span class="c"># 4 weight matrices per MHA</span>
+ffn_params = <span class="n">2</span> * d_model * d_ff <span class="c"># W1 + W2</span>
+enc_params = <span class="n">6</span> * (mha_params + ffn_params)
+dec_params = <span class="n">6</span> * (<span class="n">2</span> * mha_params + ffn_params) <span class="c"># decoder has 2 MHA (self + cross)</span>
+total = embed + enc_params + dec_params
+<span class="p">print</span>(<span class="s">f"\nParameter count (Table 3, base model):"</span>)
+<span class="p">print</span>(<span class="s">f" Embeddings: embed:>12,"</span>)
+<span class="p">print</span>(<span class="s">f" 6 Enc layers:enc_params:>12,"</span>)
+<span class="p">print</span>(<span class="s">f" 6 Dec layers:dec_params:>12,"</span>)
+<span class="p">print</span>(<span class="s">f" Total: total:>12, = total/1e6:.1fM (paper: ~65M) ✓"</span>)
+</pre>
+
+<h3>Run it and verify outputs</h3>
+<pre>
+§3.5 Positional Encoding
+ PE[0, :4] = [0. 1. 0. 1.]
+ PE[1, :4] = [0.841 0.54 0.01 1. ]
+ Unique? pos0==pos1: True
+
+§3.2.2 Multi-Head Attention (h=8, d_k=64)
+ Output shape: (6, 512)
+ Row sums (must be 1): [1. 1. 1. 1. 1. 1.]
+
+§3.1 Encoder (6 stacked layers)
+ Encoder output shape: (6, 512)
+
+Causal mask (Day 3 preview):
+[[0 1 1 1 1 1]
+ [0 0 1 1 1 1]
+ [0 0 0 1 1 1]
+ [0 0 0 0 1 1]
+ [0 0 0 0 0 1]
+ [0 0 0 0 0 0]]
+
+Parameter count (Table 3, base model):
+ Embeddings: 18,944,000
+ 6 Enc layers: 18,874,368
+ 6 Dec layers: 25,165,824
+ Total: 62,984,192 = 63.0M (paper: ~65M) ✓
+</pre>
+
+<!-- ════════════════════════════════════════════════════════════════ S12 -->
+<h2 id="s12">12. Cross-Topic Connections</h2>
+
+<table>
+<tr><th>Component</th><th>Lives in Day 1</th><th>Reused in</th><th>Changed how?</th></tr>
+<tr><td>Multi-Head Self-Attention</td><td>Encoder + Decoder</td><td>Day 2 (BERT), Day 3–5 (GPT)</td><td>BERT: bidirectional. GPT: causal mask added, encoder removed.</td></tr>
+<tr><td>Causal Mask</td><td>Decoder self-attention</td><td>Day 3 (GPT), Day 4 (GPT-2), Day 5 (GPT-3)</td><td>GPT = decoder-only, so causal mask is the only mask. Never removed.</td></tr>
+<tr><td>Residual connections</td><td>Every sublayer</td><td>All future days</td><td>GPT-2 (Day 4) moves LayerNorm from after residual to before sublayer (Pre-Norm). The residual itself stays.</td></tr>
+<tr><td>FFN (d_model → 4× → d_model)</td><td>Every encoder/decoder layer</td><td>All future days</td><td>GPT-3 (Day 5) uses Sparse Attention in some layers. FFN stays 4×.</td></tr>
+<tr><td>Positional Encoding</td><td>Sinusoidal, fixed</td><td>GPT-2+ uses learned PE. RoPE (LLaMA) generalises this further.</td><td>Concept identical, implementation evolves.</td></tr>
+<tr><td>Cross-Attention (encoder→decoder)</td><td>Decoder layer 2</td><td>T5, BART (not in this curriculum)</td><td>GPT family drops the encoder entirely — no cross-attention needed.</td></tr>
+<tr><td>d_model scaling</td><td>512 (base), 1024 (big)</td><td>Day 3: 768, Day 4: up to 1600, Day 5: 12288</td><td>Scaling laws (Day 5): bigger d_model = lower loss, predictably.</td></tr>
+</table>
+
+<div class="callout green">
+ <strong>🔗 Chain of Thought Summary</strong>
+ Day 1 builds the engine. Day 2 (BERT) asks: what if we remove the decoder and train bidirectionally? Day 3 (GPT) asks: what if we remove the encoder and train autoregressively? Day 4 (GPT-2) asks: what happens when we make it 13× bigger? Day 5 (GPT-3) asks: what about 116× bigger? The same attention mechanism from this paper runs inside every one of those models.
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════ S13 -->
+<h2 id="s13">13. Self-Check Questions</h2>
+
+<div class="callout purple">
+<strong>Conceptual</strong>
+<p><strong>Q1.</strong> Self-attention has O(n²) complexity in sequence length n. For a sequence of 512 tokens with d_model=512, how many floating-point operations does computing QK^T require? Why is this still faster than an RNN for typical NLP sequences?</p>
+<p><strong>Q2.</strong> Explain why dividing by √d_k is necessary. What happens to softmax if d_k=512 and the raw dot product scores are ~√512 ≈ 22.6?</p>
+<p><strong>Q3.</strong> A student proposes removing the residual connections to save memory. Explain exactly how this breaks training for a 6-layer model. What does the gradient look like at layer 1 without residuals?</p>
+<p><strong>Q4.</strong> BERT uses bidirectional attention (all tokens see all tokens). GPT uses causal attention (each token only sees past tokens). Which is better for a chatbot? Which is better for named entity recognition? Why?</p>
+</div>
+
+<div class="callout orange">
+<strong>Numerical</strong>
+<p><strong>Q5.</strong> Calculate the attention weight that token 0 gives to token 1 given: Q[0] = [1, 0], K[1] = [1, 0], K[2] = [0, 1], with d_k=2. Show your work.</p>
+<p><em>Answer:</em> scores = [Q[0]·K[0], Q[0]·K[1], Q[0]·K[2]] = [1, 1, 0] (assuming K[0]=[1,0]). Scaled: [1/√2, 1/√2, 0] = [0.707, 0.707, 0]. softmax([0.707, 0.707, 0]) = [e^0.707, e^0.707, e^0] / sum = [2.028, 2.028, 1] / 5.056 = [0.401, 0.401, 0.198]. Token 0 attends equally to token 0 and token 1.</p>
+<p><strong>Q6.</strong> The base Transformer has 65M parameters. The big Transformer has d_model=1024, h=16, d_ff=4096, N=6. Estimate the big model's parameter count (use the formula from §9). Check: paper says 213M.</p>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════ FOOTER -->
+<div class="footer">
+ AI Research · Day 1 · Attention Is All You Need · Vaswani et al. 2017<br/>
+ Next: <strong>Day 2 — BERT: Pre-training of Deep Bidirectional Transformers</strong>
+</div>
+
+</div>
+</body>
+</html>

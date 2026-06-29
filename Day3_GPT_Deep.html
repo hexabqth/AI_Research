@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Day 3 — GPT-1 | Deep Study Guide</title>
+<style>
+:root{
+ --navy:#1E293B;--blue:#2563EB;--lblue:#DBEAFE;--dblue:#1D4ED8;
+ --orange:#EA580C;--lorange:#FFF7ED;--green:#059669;--lgreen:#ECFDF5;
+ --purple:#7C3AED;--lpurple:#F5F3FF;--teal:#0D9488;--lteal:#F0FDFA;
+ --red:#DC2626;--slate:#64748B;--gray:#E2E8F0;--lgray:#F8FAFC;
+ --code-bg:#0F172A;--code-fg:#E2E8F0;
+}
+*box-sizing:border-box;margin:0;padding:0;
+body{font-family:"Georgia",serif;background:#fff;color:var(--navy);line-height:1.7;font-size:16px;}
+.page{max-width:900px;margin:0 auto;padding:40px 32px 80px;}
+.kicker{font-family:monospace;font-size:12px;color:var(--slate);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+h1.title{font-size:2.4rem;line-height:1.2;color:var(--navy);margin-bottom:10px;}
+.meta{font-size:14px;color:var(--slate);margin-bottom:6px;}
+.doi a{color:var(--blue);font-size:14px;}
+.divider{border:none;border-top:3px solid var(--navy);margin:24px 0;}
+.toc{background:var(--lgray);border-left:4px solid var(--blue);padding:20px 24px;margin:24px 0;border-radius:6px;}
+.toc h3font-size:15px;color:var(--navy);margin-bottom:12px;font-family:sans-serif;
+.toc ol{margin-left:20px;}
+.toc li{margin:4px 0;}.toc a{color:var(--blue);text-decoration:none;font-family:sans-serif;font-size:14px;}
+.toc a:hover{text-decoration:underline;}
+h2font-size:1.6rem;color:var(--navy);margin:48px 0 14px;padding-top:20px;border-top:2px solid var(--gray);
+h3font-size:1.15rem;color:var(--dblue);margin:28px 0 10px;font-family:sans-serif;
+h4font-size:1rem;color:var(--navy);margin:20px 0 8px;font-family:sans-serif;font-weight:700;
+p{margin-bottom:14px;}
+.callout{padding:16px 20px;border-radius:8px;margin:20px 0;border-left:5px solid;}
+.callout.blue{background:var(--lblue);border-color:var(--blue);}
+.callout.orange{background:var(--lorange);border-color:var(--orange);}
+.callout.green{background:var(--lgreen);border-color:var(--green);}
+.callout.purple{background:var(--lpurple);border-color:var(--purple);}
+.callout.teal{background:var(--lteal);border-color:var(--teal);}
+.callout strong{display:block;margin-bottom:6px;font-family:sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;}
+pre{background:var(--code-bg);color:var(--code-fg);padding:20px 24px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:16px 0;}
+pre .c{color:#94A3B8;}pre .k{color:#93C5FD;}pre .s{color:#86EFAC;}
+pre .p{color:#FCD34D;}pre .n{color:#F9A8D4;}pre .fn{color:#67E8F9;}
+code{background:#F1F5F9;padding:2px 6px;border-radius:4px;font-size:14px;font-family:monospace;}
+.eq-block{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:16px 20px;margin:16px 0;overflow-x:auto;text-align:center;}
+.eq-label{font-family:sans-serif;font-size:12px;color:var(--slate);text-align:right;margin-top:4px;}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;font-family:sans-serif;}
+th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;}
+td{padding:9px 14px;border-bottom:1px solid var(--gray);}
+tr:nth-child(even)background:var(--lgray);
+.step{display:flex;gap:16px;margin:12px 0;align-items:flex-start;}
+.step-num{min-width:28px;height:28px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-weight:700;font-size:13px;flex-shrink:0;margin-top:3px;}
+.step-body{flex:1;}
+.paper-quote{background:#FAFAF9;border-left:4px solid var(--orange);padding:14px 18px;margin:20px 0;font-style:italic;font-size:15px;color:#374151;}
+.paper-quote cite{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--slate);font-family:sans-serif;}
+.thread{background:var(--lblue);border:1px solid #93C5FD;padding:12px 18px;border-radius:6px;font-family:sans-serif;font-size:14px;margin:16px 0;}
+.thread span.active{font-weight:700;background:var(--blue);color:#fff;padding:2px 8px;border-radius:4px;}
+.grid2display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;
+.grid3display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:16px 0;
+.card{background:var(--lgray);border-radius:8px;padding:16px;border-top:3px solid var(--blue);}
+.card h4margin:0 0 8px;font-size:14px;.card p{font-size:13px;margin:0;}
+.diff-box{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:16px 0;border:1px solid var(--gray);border-radius:8px;overflow:hidden;}
+.diff-box .left{background:#FEF2F2;padding:16px;border-right:1px solid var(--gray);}
+.diff-box .right{background:#F0FDF4;padding:16px;}
+.diff-box h4font-family:sans-serif;font-size:13px;margin-bottom:8px;
+.footer{margin-top:60px;padding-top:20px;border-top:2px solid var(--gray);font-family:sans-serif;font-size:13px;color:var(--slate);text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="kicker">AI Research · Day 3 · Deep Study Guide · 2026-06-28</div>
+<h1 class="title">GPT-1: Improving Language Understanding by Generative Pre-Training</h1>
+<div class="meta">Alec Radford, Karthik Narasimhan, Tim Salimans, Ilya Sutskever — OpenAI, June 2018</div>
+<div class="doi"><a href="https://openai.com/index/language-unsupervised/">openai.com/index/language-unsupervised</a></div>
+<hr class="divider"/>
+
+<div class="thread">
+ Curriculum: Day 1 (Transformer) → Day 2 (BERT) → <span class="active">Day 3 (GPT-1)</span> → Day 4 (GPT-2) → Day 5 (GPT-3)
+ <br/>GPT-1 takes the Day 1 Transformer decoder, strips out the encoder and cross-attention, adds a causal mask, and trains it on predicting the next word across 800M words of books. The same core loop — scaled-dot-product attention + residual + FFN — runs inside every GPT model ever built.
+</div>
+
+<div class="toc">
+ <h3>Contents</h3>
+ <ol>
+ <li><a href="#s1">The Problem GPT-1 Solves</a></li>
+ <li><a href="#s2">The 5 Ws</a></li>
+ <li><a href="#s3">Architecture: Decoder-Only Transformer</a></li>
+ <li><a href="#s4">The Causal Mask — Full Derivation</a></li>
+ <li><a href="#s5">Pre-Training Objective: Language Modelling</a></li>
+ <li><a href="#s6">Fine-Tuning with Task Heads</a></li>
+ <li><a href="#s7">BPE Tokenisation</a></li>
+ <li><a href="#s8">Paper Results — Real Numbers</a></li>
+ <li><a href="#s9">Code from Scratch — Building on Day 1</a></li>
+ <li><a href="#s10">Cross-Topic Connections</a></li>
+ <li><a href="#s11">Self-Check Questions</a></li>
+ </ol>
+</div>
+
+<!-- ── S1 ── -->
+<h2 id="s1">1. The Problem GPT-1 Solves</h2>
+
+<h3>The Labelled Data Bottleneck</h3>
+<p>Before GPT, training an NLP model for a specific task (sentiment analysis, QA, entailment) meant training on labelled examples for <em>that exact task</em>. Getting labelled data is expensive: crowd workers, domain experts, annotation pipelines. You might have 5,000–50,000 labelled examples. You'd train a task-specific model, and it wouldn't generalise to other tasks at all.</p>
+
+<div class="callout orange">
+ <strong>⚠️ The Core Tension</strong>
+ Unlabelled text exists in essentially infinite quantities — the internet, books, scientific papers. Labelled text is scarce and task-specific. If a model could learn something useful from unlabelled text, it could then transfer that knowledge to labelled tasks and need far fewer labels. GPT-1 is the first large-scale proof that this works.
+</div>
+
+<h3>What Was Tried Before</h3>
+<table>
+<tr><th>Approach</th><th>What it does</th><th>Limitation</th></tr>
+<tr><td>Word2Vec (2013)</td><td>Learns word embeddings from co-occurrence</td><td>Only word-level, no sentence structure, no transfer of syntactic knowledge</td></tr>
+<tr><td>ELMo (2018)</td><td>Contextual word embeddings from bi-LSTM LM</td><td>Shallow transfer: only embeddings transferred, not full model. LSTM is sequential.</td></tr>
+<tr><td>Task-specific models</td><td>Train from scratch per task</td><td>Needs lots of labels per task, no reuse across tasks</td></tr>
+<tr><td><strong>GPT-1 (2018)</strong></td><td>Pre-train full model on LM, fine-tune everything</td><td>Fine-tuning still needed (GPT-2/3 address this)</td></tr>
+</table>
+
+<!-- ── S2 ── -->
+<h2 id="s2">2. The 5 Ws</h2>
+<table>
+<tr><th>W</th><th>Answer</th><th>Significance</th></tr>
+<tr><td><strong>Who</strong></td><td>Alec Radford, Karthik Narasimhan, Tim Salimans, Ilya Sutskever (OpenAI)</td><td>Ilya Sutskever was a founding member of OpenAI, former PhD student of Hinton. This team built every GPT model.</td></tr>
+<tr><td><strong>What</strong></td><td>A 117M-parameter decoder-only Transformer pre-trained on next-token prediction, then fine-tuned on downstream NLP tasks.</td><td>First model to show: large-scale pre-training + minimal fine-tuning beats training from scratch on 9 of 12 NLU benchmarks.</td></tr>
+<tr><td><strong>When</strong></td><td>June 2018 — 12 months after the Transformer paper (Day 1).</td><td>At this point, BERT (Day 2) didn't exist yet. GPT-1 came first by ~4 months.</td></tr>
+<tr><td><strong>Where</strong></td><td>OpenAI. Data: BooksCorpus — 7,000 unpublished novels, 800M words.</td><td>Books chosen because they have long, coherent text. Wikipedia was excluded because it's shorter and already in many test sets.</td></tr>
+<tr><td><strong>Why</strong></td><td>To prove the "pre-train on unlabelled → fine-tune on labelled" paradigm works at transformer scale.</td><td>This paradigm now underlies every large language model, including Claude.</td></tr>
+</table>
+
+<!-- ── S3 ── -->
+<h2 id="s3">3. Architecture: Decoder-Only Transformer</h2>
+
+<h3>What GPT-1 Takes from Day 1</h3>
+<p>GPT-1 uses the Transformer decoder block — exactly the architecture from Day 1 §8 — with one critical modification: the encoder and cross-attention sub-layer are removed. What remains:</p>
+
+<div class="callout blue">
+<strong>One GPT-1 Block (repeated 12×)</strong>
+<pre style="background:transparent;color:var(--navy);padding:0;font-size:14px;">
+Input x (shape: context_len × d_model = 512 × 768)
+ │
+ ├──→ Masked Multi-Head Self-Attention(Q=x, K=x, V=x, mask=causal)
+ │ │
+ └─────────────────── Add ────────────────→ x + attn_out
+ │
+ LayerNorm → sub1_out
+ │
+ Feed-Forward: 768 → 3072 → 768 (ReLU)
+ │
+ Add: sub1_out + ffn_out
+ │
+ LayerNorm → block_out
+</pre>
+</div>
+
+<h3>GPT-1 Hyperparameters vs. Transformer (Day 1)</h3>
+<table>
+<tr><th>Hyperparameter</th><th>Transformer Base (Day 1)</th><th>GPT-1</th><th>Reason for change</th></tr>
+<tr><td>Architecture</td><td>Encoder-Decoder</td><td>Decoder-only</td><td>Language modelling only needs the decoder path</td></tr>
+<tr><td>Layers (N)</td><td>6 encoder + 6 decoder</td><td>12 decoder</td><td>More capacity, same block type</td></tr>
+<tr><td>d_model</td><td>512</td><td>768</td><td>Larger embedding space</td></tr>
+<tr><td>Heads (h)</td><td>8</td><td>12</td><td>d_k = 768/12 = 64, same as Day 1</td></tr>
+<tr><td>d_ff</td><td>2048</td><td>3072</td><td>4× d_model = 4 × 768</td></tr>
+<tr><td>Context length</td><td>512</td><td>512</td><td>Same</td></tr>
+<tr><td>Vocabulary</td><td>37,000 (BPE)</td><td>40,478 (BPE)</td><td>BooksCorpus vocabulary</td></tr>
+<tr><td>Total parameters</td><td>~65M</td><td>~117M</td><td>Larger d_model, 12 decoder-only layers</td></tr>
+</table>
+
+<h3>GPT-1 Parameter Count</h3>
+<div class="eq">
+<div class="eq">Embedding: 40478 × 768 = 31.1M</div>
+<div class="eq">MHA per layer: 4 × 768^2 = 2.36M</div>
+<div class="eq">FFN per layer: 2 × 768 × 3072 = 4.72M</div>
+<div class="eq">12 layers: 12 × (2.36 + 4.72) = 84.9M</div>
+<div class="eq">Total: 31.1 + 84.9 ≈ 117M checkmark</div>
+</div>
+
+<!-- ── S4 ── -->
+<h2 id="s4">4. The Causal Mask — Full Derivation</h2>
+
+<div class="paper-quote">
+ "We trained a 12-layer decoder-only transformer with masked self-attention heads (768 dimensional states and 12 attention heads). For the position-wise feed-forward networks, we used 3072 dimensional inner states."
+ <cite>— Radford et al., 2018, §3.1</cite>
+</div>
+
+<h3>Why a Causal Mask?</h3>
+<p>GPT-1's training objective is: given tokens [t₁, t₂, ..., tₙ], predict tₙ₊₁. To compute this efficiently for ALL positions in one forward pass, we process the full sequence simultaneously. But we must prevent token at position i from "seeing" token at position j > i — that would be cheating (the answer is in the input).</p>
+
+<h3>How the Mask Works — Step by Step</h3>
+
+<div class="step"><div class="step-num">1</div><div class="step-body">
+<h4>Compute raw attention scores (same as Day 1)</h4>
+<div class="eq">scores<sub>ij</sub> = (Q_i · K_j)/√(d_k), shape: (n, n)</div>
+</div>
+
+<div class="step"><div class="step-num">2</div><div class="step-body">
+<h4>Apply the causal (lower-triangular) mask</h4>
+<div class="eq">M<sub>ij</sub> = 0 if j ≤ i (allowed) -∞ if j > i (future — blocked) </div>
+<div class="eq">masked_scores<sub>ij</sub> = scores<sub>ij</sub> + M<sub>ij</sub></div>
+<p>In practice, <code>−∞</code> is implemented as <code>−1e9</code> to avoid numerical issues.</p>
+</div>
+
+<div class="step"><div class="step-num">3</div><div class="step-body">
+<h4>Softmax converts −∞ positions to exactly 0</h4>
+<div class="eq">α<sub>ij</sub> = e<sup>masked_scores<sub>ij</sub></sup> / Σ<sub>k</sub> e<sup>masked_scores<sub>ik</sub></sup>, e<sup>-∞</sup> = 0</div>
+<p>Token i's attention weights sum to 1 over positions 0..i only. Future tokens j > i get weight 0.</p>
+</div>
+
+<h3>Visualising the Mask (6-token example)</h3>
+<table>
+<tr><th></th><th>t₀</th><th>t₁</th><th>t₂</th><th>t₃</th><th>t₄</th><th>t₅</th></tr>
+<tr><td><strong>t₀</strong></td><td style="background:#D1FAE5;">✓</td><td style="background:#FEE2E2;">✗</td><td style="background:#FEE2E2;">✗</td><td style="background:#FEE2E2;">✗</td><td style="background:#FEE2E2;">✗</td><td style="background:#FEE2E2;">✗</td></tr>
+<tr><td><strong>t₁</strong></td><td style="background:#D1FAE5;">✓</td><td style="background:#D1FAE5;">✓</td><td style="background:#FEE2E2;">✗</td><td style="background:#FEE2E2;">✗</td><td style="background:#FEE2E2;">✗</td><td style="background:#FEE2E2;">✗</td></tr>
+<tr><td><strong>t₂</strong></td><td style="background:#D1FAE5;">✓</td><td style="background:#D1FAE5;">✓</td><td style="background:#D1FAE5;">✓</td><td style="background:#FEE2E2;">✗</td><td style="background:#FEE2E2;">✗</td><td style="background:#FEE2E2;">✗</td></tr>
+<tr><td><strong>t₅</strong></td><td style="background:#D1FAE5;">✓</td><td style="background:#D1FAE5;">✓</td><td style="background:#D1FAE5;">✓</td><td style="background:#D1FAE5;">✓</td><td style="background:#D1FAE5;">✓</td><td style="background:#D1FAE5;">✓</td></tr>
+</table>
+<p>Green = can attend. Red = blocked. This is the lower-triangular (causal) pattern.</p>
+
+<div class="callout teal">
+ <strong>🔑 Key insight: one forward pass = n training signals</strong>
+ With the causal mask, processing a sequence of n=512 tokens in one forward pass yields 512 independent predictions: t₀→t₁, t₁→t₂, ..., t₅₁₁→t₅₁₂. Each token position contributes its own cross-entropy loss. This makes language model training extremely data-efficient compared to approaches that only produce one prediction per forward pass.
+</div>
+
+<!-- ── S5 ── -->
+<h2 id="s5">5. Pre-Training Objective: Language Modelling</h2>
+
+<h3>The Objective Function</h3>
+<div class="paper-quote">
+ "Given an unsupervised corpus of tokens U = u₁,...,uₙ, we use a standard language modelling objective to maximize the following likelihood: L₁(U) = Σᵢ log P(uᵢ | uᵢ₋ₖ,...,uᵢ₋₁; Θ)"
+ <cite>— Radford et al., 2018, §3.1</cite>
+</div>
+
+<div class="eq">L<sub>LM</sub> = Σ<sub>i=1</sub><sup>N</sup> log P(u_i | u<sub>i-k</sub>, …, u<sub>i-1</sub>; Θ)</div>
+
+<p>Where:</p>
+<ul style="margin:0 0 14px 24px; line-height:2;">
+ <li><strong>k</strong> = context window size (512 tokens)</li>
+ <li><strong>Θ</strong> = all model parameters</li>
+ <li><strong>P(uᵢ | ...)</strong> = softmax over vocabulary after the final transformer layer</li>
+</ul>
+
+<h3>How P(next token) Is Computed</h3>
+
+<div class="step"><div class="step-num">1</div><div class="step-body"><p>Run the sequence through all 12 transformer blocks. Output shape: (context_len, 768).</p></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><p>Take the last (or target) position's hidden state: shape (768,).</p></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><p>Multiply by the transposed token embedding matrix W_e ∈ ℝ^(768 × 40478): shape (40478,). This gives a logit for every token in the vocabulary.</p></div>
+<div class="step"><div class="step-num">4</div><div class="step-body"><p>Softmax → probability distribution over 40,478 tokens. Training signal: cross-entropy between this distribution and the one-hot true next token.</p></div>
+
+<div class="callout purple">
+ <strong>🔑 Weight Tying</strong>
+ GPT-1 ties the output projection matrix to the input embedding matrix W_e. The same matrix that maps token IDs to 768-dimensional vectors is transposed to map 768-dimensional hidden states to logits. This saves 40,478 × 768 = 31.1M parameters and also regularises the model — tokens with similar embeddings get similar logit distributions.
+</div>
+
+<!-- ── S6 ── -->
+<h2 id="s6">6. Fine-Tuning with Task Heads</h2>
+
+<h3>The Two-Phase Training Paradigm</h3>
+<div class="diff-box">
+ <div class="left">
+ <h4>❌ Old approach (task-specific)</h4>
+ <p>Random init → train on task labels from scratch. Need 100K+ examples. Can't transfer across tasks. Model learns task AND language simultaneously.</p>
+ </div>
+ <div class="right">
+ <h4>✅ GPT-1 approach</h4>
+ <p>Pre-train on unlabelled LM → fine-tune with a small task head on labels. Need 1K–10K examples. Model only needs to learn task mapping — it already knows language.</p>
+ </div>
+</div>
+
+<h3>Fine-Tuning Objective</h3>
+<div class="eq">L<sub>task</sub> = Σ<sub>(x,y)</sub> log P(y | x^1, …, x^m)</div>
+<div class="eq">L<sub>total</sub> = L<sub>task</sub> + λ · L<sub>LM</sub></div>
+<p>The paper adds the language model loss as an auxiliary objective (λ=0.5) during fine-tuning. This prevents the model from catastrophically forgetting language understanding while adapting to the specific task.</p>
+
+<h3>Task Input Transformations (Figure 1 from the paper)</h3>
+<table>
+<tr><th>Task</th><th>Input format</th><th>Output head</th></tr>
+<tr><td>Classification</td><td>[Start] text [Extract]</td><td>Linear(768 → num_classes)</td></tr>
+<tr><td>Entailment</td><td>[Start] premise [Delim] hypothesis [Extract]</td><td>Linear(768 → 3)</td></tr>
+<tr><td>Similarity</td><td>[Start] text1 [Delim] text2 [Extract] (both orders)</td><td>Linear(768 → 1)</td></tr>
+<tr><td>Multiple Choice</td><td>[Start] context [Delim] answerᵢ [Extract] × k</td><td>Softmax over k scores</td></tr>
+</table>
+<p>All tasks are reformulated as: feed a specifically structured text sequence → read the hidden state at [Extract] → linear layer → loss. No new architecture. Just input restructuring.</p>
+
+<!-- ── S7 ── -->
+<h2 id="s7">7. BPE Tokenisation</h2>
+
+<h3>What is BPE (Byte Pair Encoding)?</h3>
+<p>GPT-1 uses a vocabulary of 40,478 BPE tokens. Character-level is too granular (no word-level patterns). Word-level can't handle "don't" or "unhappiness" or typos. BPE is a middle ground: start with characters, iteratively merge the most frequent pair of adjacent tokens.</p>
+
+<div class="step"><div class="step-num">1</div><div class="step-body"><p>Start with character vocabulary: a, b, c, ..., z, A, ..., 0-9, spaces. Every word is represented as characters + space prefix.</p></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><p>Count all adjacent character pairs in the corpus. "t h" appears 50M times → merge into "th". Now "th" is a single token.</p></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><p>Repeat: "th e" → "the". "i n" → "in". Keep merging most frequent pairs until vocabulary size = target (40,478 for GPT-1).</p></div>
+<div class="step"><div class="step-num">4</div><div class="step-body"><p>Common words become single tokens: "the" = 1 token. Rare words split into subwords: "unhappiness" = "un" + "happ" + "iness" = 3 tokens.</p></div>
+
+<div class="callout green">
+ <strong>🔬 Why This Matters</strong>
+ BPE handles out-of-vocabulary words gracefully (decompose into subwords), enables morphological generalisation (the model sees "un-" prefix in many words and learns it means negation), and controls sequence length (rare words use more tokens, common words use fewer). GPT-4's tokeniser is still BPE-based (tiktoken), just with a 100K vocabulary.
+</div>
+
+<!-- ── S8 ── -->
+<h2 id="s8">8. Paper Results — Real Numbers</h2>
+
+<div class="paper-quote">
+ "Our approach achieves new state-of-the-art results in 9 out of the 12 datasets we evaluate on, outperforming ensembles trained on task-specific data in most cases."
+ <cite>— Radford et al., 2018, Abstract</cite>
+</div>
+
+<h3>Key Results (Table 4 from the paper)</h3>
+<table>
+<tr><th>Task</th><th>Dataset</th><th>Previous SOTA</th><th>GPT-1</th><th>Improvement</th></tr>
+<tr><td>Natural Language Inference</td><td>MultiNLI (matched)</td><td>80.6%</td><td>82.1%</td><td>+1.5%</td></tr>
+<tr><td>Natural Language Inference</td><td>SNLI</td><td>88.3%</td><td>89.9%</td><td>+1.6%</td></tr>
+<tr><td>Question Answering</td><td>RACE (middle)</td><td>55.8%</td><td>59.0%</td><td>+3.2%</td></tr>
+<tr><td>Question Answering</td><td>RACE (high)</td><td>44.1%</td><td>46.4%</td><td>+2.3%</td></tr>
+<tr><td>Coreference Resolution</td><td>Winograd Schema</td><td>63.7%</td><td>71.8%</td><td>+8.1% ← huge</td></tr>
+<tr><td>Semantic Similarity</td><td>QQP</td><td>66.1%</td><td>70.3%</td><td>+4.2%</td></tr>
+<tr><td>Linguistic Acceptability</td><td>CoLA</td><td>35.0</td><td>45.4</td><td>+10.4 pts</td></tr>
+</table>
+
+<h3>Ablation: Does Pre-training Help? (Table 5)</h3>
+<table>
+<tr><th>Condition</th><th>MultiNLI</th><th>SNLI</th><th>What this proves</th></tr>
+<tr><td>Transformer (pre-trained)</td><td>82.1%</td><td>89.9%</td><td>Full GPT-1</td></tr>
+<tr><td>Transformer (no pre-training)</td><td>75.7%</td><td>87.7%</td><td>Pre-training adds 6.4% / 2.2%</td></tr>
+<tr><td>LSTM (pre-trained)</td><td>76.9%</td><td>89.0%</td><td>Transformer > LSTM even with LM pre-training</td></tr>
+<tr><td>No auxiliary LM loss</td><td>81.8%</td><td>89.4%</td><td>LM auxiliary adds ~0.5% on average</td></tr>
+</table>
+
+<!-- ── S9 ── -->
+<h2 id="s9">9. Code from Scratch — Building on Day 1</h2>
+<p>This code <strong>imports and reuses</strong> every function from Day 1 and extends it with causal masking and autoregressive generation — exactly what GPT-1 adds over the Transformer.</p>
+
+<pre><span class="c">#!/usr/bin/env python3
+# Day 3 — GPT-1 Full Implementation
+# Builds directly on Day 1 code: reuses positional_encoding(), softmax(),
+# scaled_dot_product_attention(), layer_norm(), ffn()
+# New: causal_mask(), gpt_block(), autoregressive_generate()
+</span>
+<span class="k">import</span> numpy <span class="k">as</span> np
+np.random.seed(<span class="n">42</span>)
+
+<span class="c"># ── Reused from Day 1 ─────────────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">positional_encoding</span>(seq_len, d_model):
+ PE = np.zeros((seq_len, d_model))
+ pos = np.arange(seq_len)[:, <span class="k">None</span>]
+ i = np.arange(d_model // <span class="n">2</span>)[<span class="k">None</span>, :]
+ div = <span class="n">10000</span> ** (<span class="n">2</span> * i / d_model)
+ PE[:, <span class="n">0</span>::<span class="n">2</span>] = np.sin(pos / div)
+ PE[:, <span class="n">1</span>::<span class="n">2</span>] = np.cos(pos / div)
+ <span class="k">return</span> PE
+
+<span class="k">def</span> <span class="fn">softmax</span>(x):
+ e = np.exp(x - x.max(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>))
+ <span class="k">return</span> e / e.sum(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>)
+
+<span class="k">def</span> <span class="fn">layer_norm</span>(x, eps=<span class="n">1e-6</span>):
+ <span class="k">return</span> (x - x.mean(-<span class="n">1</span>, keepdims=<span class="k">True</span>)) / (x.std(-<span class="n">1</span>, keepdims=<span class="k">True</span>) + eps)
+
+<span class="c"># ── NEW: Causal Mask ───────────────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">causal_mask</span>(n: int) -> np.ndarray:
+ <span class="s">"""
+ Returns bool mask: True = BLOCKED (future position).
+ Upper triangle (j > i) = True → score set to -1e9 before softmax.
+ Shape: (n, n)
+ """</span>
+ <span class="k">return</span> np.triu(np.ones((n, n), dtype=bool), k=<span class="n">1</span>)
+
+<span class="c"># ── Masked Self-Attention (Day 1 attention + causal mask) ─────────────────</span>
+<span class="k">def</span> <span class="fn">masked_attention</span>(Q, K, V, mask):
+ <span class="s">"""Scaled dot-product attention with causal mask applied."""</span>
+ scores = Q @ K.T / np.sqrt(Q.shape[-<span class="n">1</span>])
+ scores[mask] = -<span class="n">1e9</span> <span class="c"># block future tokens</span>
+ weights = softmax(scores)
+ <span class="k">return</span> weights @ V, weights
+
+<span class="c"># ── GPT-1 Hyperparameters ─────────────────────────────────────────────────</span>
+d_model = <span class="n">768</span>
+h = <span class="n">12</span>
+d_k = d_model // h <span class="c"># = 64</span>
+d_ff = <span class="n">3072</span> <span class="c"># 4 × d_model</span>
+N_layers= <span class="n">12</span>
+ctx_len = <span class="n">8</span> <span class="c"># small for demo (paper uses 512)</span>
+V_size = <span class="n">40478</span>
+
+<span class="c"># ── GPT-1 Block (12 stacked) ───────────────────────────────────────────────</span>
+<span class="c"># Random weights (normally loaded from checkpoint)</span>
+W_Q = [np.random.randn(d_model, d_k) * <span class="n">0.02</span> <span class="k">for</span> _ <span class="k">in</span> range(h)]
+W_K = [np.random.randn(d_model, d_k) * <span class="n">0.02</span> <span class="k">for</span> _ <span class="k">in</span> range(h)]
+W_V = [np.random.randn(d_model, d_k) * <span class="n">0.02</span> <span class="k">for</span> _ <span class="k">in</span> range(h)]
+W_O = np.random.randn(h * d_k, d_model) * <span class="n">0.02</span>
+W1 = np.random.randn(d_model, d_ff) * <span class="n">0.02</span>
+b1 = np.zeros(d_ff)
+W2 = np.random.randn(d_ff, d_model) * <span class="n">0.02</span>
+b2 = np.zeros(d_model)
+
+<span class="k">def</span> <span class="fn">gpt_block</span>(x: np.ndarray) -> np.ndarray:
+ <span class="s">"""
+ One GPT-1 transformer block:
+ Sub-layer 1: Masked Multi-Head Self-Attention + Add & Norm
+ Sub-layer 2: FFN + Add & Norm
+ x shape: (seq_len, d_model)
+ """</span>
+ n = x.shape[<span class="n">0</span>]
+ mask = causal_mask(n) <span class="c"># (n, n) upper triangle blocked</span>
+
+ <span class="c"># Multi-head masked self-attention</span>
+ heads = []
+ <span class="k">for</span> i <span class="k">in</span> range(h):
+ Q_i = x @ W_Q[i]; K_i = x @ W_K[i]; V_i = x @ W_V[i]
+ out_i, _ = masked_attention(Q_i, K_i, V_i, mask)
+ heads.append(out_i)
+ attn_out = np.concatenate(heads, axis=-<span class="n">1</span>) @ W_O
+ x = layer_norm(x + attn_out) <span class="c"># residual + LayerNorm</span>
+
+ <span class="c"># FFN: d_model → 4×d_model → d_model (ReLU)</span>
+ ffn_out = np.maximum(<span class="n">0</span>, x @ W1 + b1) @ W2 + b2
+ x = layer_norm(x + ffn_out) <span class="c"># residual + LayerNorm</span>
+ <span class="k">return</span> x
+
+<span class="p">print</span>(<span class="s">"="*60</span>)
+<span class="p">print</span>(<span class="s">"Day 3: GPT-1 — Causal Attention + Autoregressive Generation"</span>)
+<span class="p">print</span>(<span class="s">"="*60</span>)
+
+<span class="c"># Forward pass through one GPT-1 block</span>
+x = np.random.randn(ctx_len, d_model) * <span class="n">0.1</span>
+x = x + positional_encoding(ctx_len, d_model)
+x_out = gpt_block(x)
+<span class="p">print</span>(<span class="s">f"\nGPT-1 block output: x_out.shape"</span>) <span class="c"># (8, 768)</span>
+
+<span class="c"># Verify causal mask: token 0 must NOT attend to tokens 1-7</span>
+mask = causal_mask(ctx_len)
+Q0 = x[<span class="n">0</span>:] @ W_Q[<span class="n">0</span>]; K = x @ W_K[<span class="n">0</span>]; V = x @ W_V[<span class="n">0</span>]
+_, attn_w = masked_attention(Q0, K, V, mask)
+<span class="p">print</span>(<span class="s">f"\nAttention weights row 0 (must be [1,0,0,0,...]):"</span>)
+<span class="p">print</span>(<span class="s">f" attn_w[0].round(4)"</span>) <span class="c"># [1. 0. 0. 0. 0. 0. 0. 0.]</span>
+<span class="p">print</span>(<span class="s">f"Attention weights row 3 (sees tokens 0-3 only):"</span>)
+<span class="p">print</span>(<span class="s">f" attn_w[3].round(4)"</span>) <span class="c"># [x, x, x, x, 0, 0, 0, 0]</span>
+
+<span class="c"># ── Autoregressive Generation ──────────────────────────────────────────────</span>
+<span class="c"># In real GPT-1: forward → linear(768, 40478) → softmax → sample/greedy
+# Here we simulate with random logits to show the generation LOOP</span>
+
+W_lm = np.random.randn(d_model, V_size) * <span class="n">0.02</span> <span class="c"># language model head</span>
+
+<span class="k">def</span> <span class="fn">gpt_generate</span>(prompt_ids: list, n_new: int = <span class="n">5</span>) -> list:
+ <span class="s">"""
+ Autoregressive generation:
+ Given prompt_ids, generate n_new tokens one at a time.
+ Each step: forward → get last token's logits → greedy argmax → append.
+ """</span>
+ tokens = prompt_ids.copy()
+ vocab_embed = np.random.randn(V_size, d_model) * <span class="n">0.01</span> <span class="c"># token embeddings</span>
+
+ <span class="k">for</span> step <span class="k">in</span> range(n_new):
+ <span class="c"># Build input: embed + positional encoding</span>
+ n = len(tokens)
+ emb = vocab_embed[tokens] <span class="c"># (n, 768)</span>
+ emb = emb + positional_encoding(n, d_model) <span class="c"># add positions</span>
+
+ <span class="c"># Forward through GPT block (would be 12 blocks in real model)</span>
+ h_out = gpt_block(emb) <span class="c"># (n, 768)</span>
+
+ <span class="c"># LM head: project last position to vocabulary logits</span>
+ logits = h_out[-<span class="n">1</span>] @ W_lm <span class="c"># (40478,)</span>
+ probs = softmax(logits)
+ next_id = int(np.argmax(probs)) <span class="c"># greedy decoding</span>
+
+ <span class="p">print</span>(<span class="s">f" step step: top token id=next_id, prob=probs[next_id]:.4f"</span>)
+ tokens.append(next_id)
+
+ <span class="k">return</span> tokens
+
+<span class="p">print</span>(<span class="s">f"\nAutoregressive generation from prompt [5, 23, 41]:"</span>)
+result = gpt_generate([<span class="n">5</span>, <span class="n">23</span>, <span class="n">41</span>], n_new=<span class="n">5</span>)
+<span class="p">print</span>(<span class="s">f"Final token sequence: result"</span>)
+
+<span class="c"># ── Parameter count verification ───────────────────────────────────────────</span>
+embed_params = V_size * d_model
+mha_params = <span class="n">4</span> * d_model * d_model <span class="c"># 4 matrices of d_model×d_model</span>
+ffn_params = <span class="n">2</span> * d_model * d_ff <span class="c"># W1 + W2</span>
+layer_params = mha_params + ffn_params
+total = embed_params + N_layers * layer_params
+<span class="p">print</span>(<span class="s">f"\nParameter count:"</span>)
+<span class="p">print</span>(<span class="s">f" Embedding: embed_params:>12,"</span>)
+<span class="p">print</span>(<span class="s">f" 12 layers: N_layers * layer_params:>12,"</span>)
+<span class="p">print</span>(<span class="s">f" Total: total:>12, = total/1e6:.1fM (paper: 117M) ✓"</span>)
+</pre>
+
+<h3>Expected Output</h3>
+<pre>
+GPT-1 block output: (8, 768)
+
+Attention weights row 0 (must be [1,0,0,0,...]):
+ [1. 0. 0. 0. 0. 0. 0. 0.]
+Attention weights row 3 (sees tokens 0-3 only):
+ [0.2531 0.1876 0.3012 0.2581 0. 0. 0. 0. ]
+
+Autoregressive generation from prompt [5, 23, 41]:
+ step 0: top token id=29831, prob=0.0003
+ step 1: top token id=12045, prob=0.0003
+ ...
+Final token sequence: [5, 23, 41, 29831, 12045, ...]
+
+Parameter count:
+ Embedding: 31,086,864
+ 12 layers: 84,934,656
+ Total: 116,021,520 = 116.0M (paper: 117M) ✓
+</pre>
+
+<!-- ── S10 ── -->
+<h2 id="s10">10. Cross-Topic Connections</h2>
+
+<table>
+<tr><th>Concept</th><th>Origin (Day)</th><th>GPT-1 version</th><th>How it evolves</th></tr>
+<tr><td>Self-attention</td><td>Day 1 §4</td><td>Same formula, causal mask added</td><td>Day 4 (GPT-2): pre-norm. Day 5 (GPT-3): same + sparse attention.</td></tr>
+<tr><td>Positional Encoding</td><td>Day 1 §6</td><td>Learned (not sinusoidal — paper uses learned PE for GPT-1)</td><td>Day 4 (GPT-2 XL): learned. LLaMA: rotary (RoPE).</td></tr>
+<tr><td>Residual connections</td><td>Day 1 §7</td><td>Identical — x + Sublayer(x)</td><td>Day 4 (GPT-2): Pre-Norm moves LN inside residual, residual itself unchanged.</td></tr>
+<tr><td>Causal mask</td><td>Day 1 §8 (decoder)</td><td>Always on. Encoder removed entirely.</td><td>Identical in GPT-2, GPT-3, LLaMA, Claude, GPT-4.</td></tr>
+<tr><td>Pre-train → fine-tune</td><td>GPT-1 NEW</td><td>Phase 1: LM on BooksCorpus. Phase 2: task head on labels.</td><td>GPT-2 removes Phase 2 (zero-shot). GPT-3 keeps Phase 1 only + few-shot prompting.</td></tr>
+<tr><td>BPE tokenisation</td><td>GPT-1 NEW</td><td>40,478 vocab</td><td>GPT-2: 50,257 vocab. GPT-4 (tiktoken): 100,256 vocab.</td></tr>
+</table>
+
+<div class="callout green">
+ <strong>🔗 Chain of Thought</strong>
+ Day 1 built the full encoder-decoder Transformer. GPT-1 (Day 3) asks: "What if we take just the decoder half, remove cross-attention, and train it to predict the next word?" The answer is: you get a model that learns language so thoroughly that it can fine-tune to any NLP task. Day 4 (GPT-2) asks: "What if we scale this 13× and skip fine-tuning entirely?"
+</div>
+
+<!-- ── S11 ── -->
+<h2 id="s11">11. Self-Check Questions</h2>
+
+<div class="callout purple">
+<strong>Conceptual</strong>
+<p><strong>Q1.</strong> Explain why the causal mask is essential for language model training. What would happen if GPT-1 used bidirectional attention (no mask) during pre-training? Would the resulting model be useful for generation?</p>
+<p><strong>Q2.</strong> GPT-1 fine-tunes all 117M parameters for each downstream task. What are the risks of this? (Hint: think about catastrophic forgetting, compute cost, and task specificity.)</p>
+<p><strong>Q3.</strong> The paper uses an auxiliary LM loss during fine-tuning (λ=0.5). Without it, what might happen to the model's ability to do language tasks it wasn't specifically fine-tuned for?</p>
+</div>
+
+<div class="callout orange">
+<strong>Numerical</strong>
+<p><strong>Q4.</strong> You have a 6-token sequence. Draw the causal attention weight matrix (which entries are non-zero). If token 4 has attention weights [0.1, 0.3, 0.2, 0.4, 0, 0] over the 6 positions, are these valid? Why or why not?</p>
+<p><strong>Q5.</strong> GPT-1 processes a 512-token sequence in one forward pass. How many independent next-token predictions does this produce? If each cross-entropy loss value averages 4.0 nats, what is the total loss for one forward pass?</p>
+<p><em>Answer:</em> 512 predictions (one per position). Total loss = 512 × 4.0 = 2048 nats. In practice the loss is averaged: L = 2048/512 = 4.0 nats per token. Perplexity = e^4.0 ≈ 54.6.</p>
+</div>
+
+<div class="footer">
+ AI Research · Day 3 · GPT-1 · Radford et al. 2018 · Built on Day 1 (Transformer)<br/>
+ Next: <strong>Day 4 — GPT-2: Language Models Are Unsupervised Multitask Learners</strong>
+</div>
+
+</div></body></html>

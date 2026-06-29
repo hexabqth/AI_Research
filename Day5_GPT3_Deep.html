@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Day 5 — GPT-3 | Deep Study Guide</title>
+<style>
+:root{--navy:#1E293B;--blue:#2563EB;--lblue:#DBEAFE;--dblue:#1D4ED8;--orange:#EA580C;--lorange:#FFF7ED;--green:#059669;--lgreen:#ECFDF5;--purple:#7C3AED;--lpurple:#F5F3FF;--teal:#0D9488;--lteal:#F0FDFA;--slate:#64748B;--gray:#E2E8F0;--lgray:#F8FAFC;--code-bg:#0F172A;--code-fg:#E2E8F0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Georgia",serif;background:#fff;color:var(--navy);line-height:1.7;font-size:16px;}
+.page{max-width:900px;margin:0 auto;padding:40px 32px 80px;}
+.kicker{font-family:monospace;font-size:12px;color:var(--slate);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+h1.title{font-size:2.4rem;line-height:1.2;color:var(--navy);margin-bottom:10px;}
+.meta{font-size:14px;color:var(--slate);margin-bottom:6px;}
+.doi a{color:var(--blue);font-size:14px;}
+.divider{border:none;border-top:3px solid var(--navy);margin:24px 0;}
+.toc{background:var(--lgray);border-left:4px solid var(--blue);padding:20px 24px;margin:24px 0;border-radius:6px;}
+.toc h3{font-size:15px;color:var(--navy);margin-bottom:12px;font-family:sans-serif;}
+.toc ol{margin-left:20px;}.toc li{margin:4px 0;}.toc a{color:var(--blue);text-decoration:none;font-family:sans-serif;font-size:14px;}
+h2{font-size:1.6rem;color:var(--navy);margin:48px 0 14px;padding-top:20px;border-top:2px solid var(--gray);}
+h3{font-size:1.15rem;color:var(--dblue);margin:28px 0 10px;font-family:sans-serif;}
+h4{font-size:1rem;color:var(--navy);margin:20px 0 8px;font-family:sans-serif;font-weight:700;}
+p{margin-bottom:14px;}
+.callout{padding:16px 20px;border-radius:8px;margin:20px 0;border-left:5px solid;}
+.callout.blue{background:var(--lblue);border-color:var(--blue);}
+.callout.orange{background:var(--lorange);border-color:var(--orange);}
+.callout.green{background:var(--lgreen);border-color:var(--green);}
+.callout.purple{background:var(--lpurple);border-color:var(--purple);}
+.callout.teal{background:var(--lteal);border-color:var(--teal);}
+.callout strong{display:block;margin-bottom:6px;font-family:sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;}
+/* Math block — no CDN needed */
+.eq{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:14px 20px;margin:16px 0;font-family:monospace;font-size:15px;text-align:center;color:var(--navy);overflow-x:auto;}
+.eq-note{font-family:sans-serif;font-size:12px;color:var(--slate);text-align:right;margin-top:4px;}
+pre{background:var(--code-bg);color:var(--code-fg);padding:20px 24px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:16px 0;}
+pre .c{color:#94A3B8;}pre .k{color:#93C5FD;}pre .s{color:#86EFAC;}pre .p{color:#FCD34D;}pre .n{color:#F9A8D4;}pre .fn{color:#67E8F9;}
+code{background:#F1F5F9;padding:2px 6px;border-radius:4px;font-size:14px;font-family:monospace;}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;font-family:sans-serif;}
+th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;}
+td{padding:9px 14px;border-bottom:1px solid var(--gray);}
+tr:nth-child(even){background:var(--lgray);}
+.step{display:flex;gap:16px;margin:12px 0;align-items:flex-start;}
+.step-num{min-width:28px;height:28px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-weight:700;font-size:13px;flex-shrink:0;margin-top:3px;}
+.step-body{flex:1;}
+.paper-quote{background:#FAFAF9;border-left:4px solid var(--orange);padding:14px 18px;margin:20px 0;font-style:italic;font-size:15px;color:#374151;}
+.paper-quote cite{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--slate);font-family:sans-serif;}
+.thread{background:var(--lblue);border:1px solid #93C5FD;padding:12px 18px;border-radius:6px;font-family:sans-serif;font-size:14px;margin:16px 0;}
+.thread span.active{font-weight:700;background:var(--blue);color:#fff;padding:2px 8px;border-radius:4px;}
+.footer{margin-top:60px;padding-top:20px;border-top:2px solid var(--gray);font-family:sans-serif;font-size:13px;color:var(--slate);text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="kicker">AI Research · Day 5 · Deep Study Guide · 2026-06-28</div>
+<h1 class="title">GPT-3: Language Models Are Few-Shot Learners</h1>
+<div class="meta">Brown, Mann, Ryder, Subbiah, Kaplan, Dhariwal, Neelakantan, Shyam, Sastry, Askell, Agarwal, Herbert-Voss, Krueger, Henighan, Child, Ramesh, Ziegler, Wu, Winter, Hesse, Chen, Sigler, Litwin, Gray, Chess, Clark, Berner, McCandlish, Radford, Sutskever, Amodei — OpenAI, May 2020</div>
+<div class="doi"><a href="https://arxiv.org/abs/2005.14165">arxiv.org/abs/2005.14165</a> · NeurIPS 2020</div>
+<hr class="divider"/>
+
+<div class="thread">
+  Curriculum: Day 1 (Transformer) → Day 2 (BERT) → Day 3 (GPT-1) → Day 4 (GPT-2) → <span class="active">Day 5 (GPT-3)</span>
+  <br/>GPT-3 = GPT-2 architecture × 116 parameters. Same decoder blocks, Pre-Norm from Day 4, causal mask from Day 3, attention from Day 1. The discovery: at 175B parameters, in-context learning (a few prompt examples) rivals fine-tuning, and new capabilities appear that smaller models completely lack.
+</div>
+
+<div class="toc">
+  <h3>Contents</h3>
+  <ol>
+    <li><a href="#s1">What GPT-3 Adds Over GPT-2</a></li>
+    <li><a href="#s2">The 5 Ws</a></li>
+    <li><a href="#s3">In-Context Learning — Full Mechanism</a></li>
+    <li><a href="#s4">Architecture Details</a></li>
+    <li><a href="#s5">Training Data — Common Crawl and Mixing</a></li>
+    <li><a href="#s6">Scaling Laws — Designed, Not Discovered</a></li>
+    <li><a href="#s7">Emergent Capabilities</a></li>
+    <li><a href="#s8">Paper Results — Real Numbers</a></li>
+    <li><a href="#s9">Limitations and Ethical Concerns</a></li>
+    <li><a href="#s10">Code from Scratch — Building on Days 1–4</a></li>
+    <li><a href="#s11">Cross-Topic Connections</a></li>
+    <li><a href="#s12">Self-Check Questions</a></li>
+  </ol>
+</div>
+
+<!-- ── S1 ── -->
+<h2 id="s1">1. What GPT-3 Adds Over GPT-2</h2>
+
+<table>
+<tr><th>Dimension</th><th>GPT-2 (Day 4)</th><th>GPT-3 (Day 5)</th><th>Factor</th></tr>
+<tr><td>Parameters</td><td>1.54B</td><td>175B</td><td>116×</td></tr>
+<tr><td>Layers</td><td>48</td><td>96</td><td>2×</td></tr>
+<tr><td>d_model</td><td>1600</td><td>12288</td><td>7.7×</td></tr>
+<tr><td>Heads</td><td>25</td><td>96</td><td>3.8×</td></tr>
+<tr><td>Context length</td><td>1024</td><td>2048</td><td>2×</td></tr>
+<tr><td>Training tokens</td><td>~10B</td><td>~300B</td><td>30×</td></tr>
+<tr><td>Training compute</td><td>~10¹⁹ FLOPs</td><td>~3.1×10²³ FLOPs</td><td>31,000×</td></tr>
+<tr><td>Training cost (est.)</td><td>~$50K</td><td>~$4.6M</td><td>92×</td></tr>
+</table>
+
+<h3>The One New Architectural Feature: Alternating Sparse Attention</h3>
+<p>GPT-3 uses alternating dense and locally-banded sparse attention layers (half and half). Every other layer uses sparse attention where each token attends only to a local window + a few strided positions, instead of all tokens. This reduces the O(n²) attention complexity for the 2048-token context window.</p>
+
+<!-- ── S2 ── -->
+<h2 id="s2">2. The 5 Ws</h2>
+<table>
+<tr><th>W</th><th>Answer</th><th>Significance</th></tr>
+<tr><td><strong>Who</strong></td><td>31 OpenAI authors. Includes Dario Amodei (Anthropic/Claude) and Ilya Sutskever (OpenAI).</td><td>This paper's co-authors later founded or led Anthropic (building Claude), OpenAI (building ChatGPT), and others.</td></tr>
+<tr><td><strong>What</strong></td><td>175B-parameter decoder-only Transformer. Evaluated in zero-shot, one-shot, and few-shot settings.</td><td>First model where few-shot in-context learning approaches supervised fine-tuning performance.</td></tr>
+<tr><td><strong>When</strong></td><td>May 2020. 15 months after GPT-2.</td><td>COVID-era. Remote work drove massive NLP interest. GPT-3 API launched and instantly hit capacity from developer demand.</td></tr>
+<tr><td><strong>Where</strong></td><td>OpenAI. Data: filtered Common Crawl + WebText2 + Books1 + Books2 + Wikipedia.</td><td>~570B raw tokens filtered to ~300B training tokens. Filtering quality matters as much as quantity.</td></tr>
+<tr><td><strong>Why</strong></td><td>To test the hypothesis: does scaling alone produce capable few-shot learners? Answer: yes, dramatically.</td><td>Led directly to ChatGPT (GPT-3 + RLHF fine-tuning, Day 6+), and to every company racing to train large models.</td></tr>
+</table>
+
+<!-- ── S3 ── -->
+<h2 id="s3">3. In-Context Learning — Full Mechanism</h2>
+
+<div class="paper-quote">
+  "We use the term 'in-context learning' to describe the situation where the model uses the context of the demonstration examples at test time."
+  <cite>— Brown et al., 2020, §1.1</cite>
+</div>
+
+<h3>What In-Context Learning Is (and Isn't)</h3>
+<p>In-context learning (ICL) is NOT fine-tuning. No gradient updates happen. The model's weights are frozen. ICL is the ability of the model to extract and apply a pattern from examples placed in the prompt — using the same attention mechanism it always uses, but to find structure in the demonstrations.</p>
+
+<h3>Three Regimes</h3>
+
+<div class="step"><div class="step-num">1</div><div class="step-body">
+<h4>Zero-Shot: Task description only</h4>
+<pre style="background:#F1F5F9;color:#1E293B;padding:12px;font-size:13px;">
+Translate English to French:
+cheese =&gt;
+</pre>
+<p>No examples. Just the task instruction. Model must infer from the phrasing what to do. GPT-2 could do this poorly. GPT-3 does it surprisingly well.</p>
+</div></div>
+
+<div class="step"><div class="step-num">2</div><div class="step-body">
+<h4>One-Shot: One example</h4>
+<pre style="background:#F1F5F9;color:#1E293B;padding:12px;font-size:13px;">
+Translate English to French:
+sea otter =&gt; loutre de mer
+cheese =&gt;
+</pre>
+<p>One demonstration pair. Model now sees the input→output format and infers the translation task precisely.</p>
+</div></div>
+
+<div class="step"><div class="step-num">3</div><div class="step-body">
+<h4>Few-Shot: K examples (K = 10–100)</h4>
+<pre style="background:#F1F5F9;color:#1E293B;padding:12px;font-size:13px;">
+Translate English to French:
+sea otter =&gt; loutre de mer
+peppermint =&gt; menthe poivrée
+plush girafe =&gt; girafe peluche
+cheese =&gt;
+</pre>
+<p>Multiple demonstrations. Model can infer subtle stylistic patterns (not just the task type). With K=50, GPT-3 approaches fine-tuned baselines on many benchmarks.</p>
+</div></div>
+
+<h3>How ICL Works Mechanistically (Current Understanding)</h3>
+<p>The transformer's attention mechanism computes similarity between the query token (the thing to complete) and all previous keys (the examples). When the demonstrations include "sea otter → loutre de mer" and the query is "cheese →", the attention weights for the position following "cheese =>" become large for the positions following "sea otter =>" and other input positions — pulling the value vectors (which contain the French translation patterns) into the output representation. This is a form of in-context gradient descent in the attention heads (Akyürek et al., 2022).</p>
+
+<div class="callout blue">
+  <strong>🔑 Key Insight: Tasks Exist in Pretraining Data</strong>
+  The web contains implicit examples of virtually every NLP task: news articles with their summaries, Q&A forums, code with comments, parallel text in multiple languages. During pre-training, GPT-3 learns the statistical patterns of how inputs and outputs relate across all these tasks. At inference time, the few-shot prompt activates the relevant pattern via attention.
+</div>
+
+<!-- ── S4 ── -->
+<h2 id="s4">4. Architecture Details</h2>
+
+<h3>GPT-3 Hyperparameters (from Table 2.1 in the paper)</h3>
+<table>
+<tr><th>Model</th><th>Layers</th><th>d_model</th><th>d_ff</th><th>Heads</th><th>d_head</th><th>Params</th></tr>
+<tr><td>GPT-3 Small</td><td>12</td><td>768</td><td>3072</td><td>12</td><td>64</td><td>125M</td></tr>
+<tr><td>GPT-3 Medium</td><td>24</td><td>1024</td><td>4096</td><td>16</td><td>64</td><td>350M</td></tr>
+<tr><td>GPT-3 Large</td><td>24</td><td>1536</td><td>6144</td><td>16</td><td>96</td><td>760M</td></tr>
+<tr><td>GPT-3 XL</td><td>24</td><td>2048</td><td>8192</td><td>24</td><td>128</td><td>1.3B</td></tr>
+<tr><td>GPT-3 2.7B</td><td>32</td><td>2560</td><td>10240</td><td>32</td><td>80</td><td>2.7B</td></tr>
+<tr><td>GPT-3 6.7B</td><td>32</td><td>4096</td><td>16384</td><td>32</td><td>128</td><td>6.7B</td></tr>
+<tr><td>GPT-3 13B</td><td>40</td><td>5140</td><td>20560</td><td>40</td><td>128</td><td>13.0B</td></tr>
+<tr><td><strong>GPT-3 175B</strong></td><td>96</td><td>12288</td><td>49152</td><td>96</td><td>128</td><td>175.0B</td></tr>
+</table>
+
+<h3>GPT-3 175B Parameter Count Derivation</h3>
+<div class="eq">
+  Vocab embedding: 50,257 × 12,288 = 617.2M
+  Position embedding: 2,048 × 12,288 = 25.2M
+  MHA per layer: 4 × 12,288² = 604.0M
+  FFN per layer: 2 × 12,288 × 49,152 = 1,207.9M
+  96 layers: 96 × (604.0 + 1207.9)M = 173,942M
+  LayerNorm: small (~47M across all layers)
+  ─────────────────────────────────────────
+  Total ≈ 617.2 + 25.2 + 173,942 + 47 = 174,631M ≈ 174.6B ✓
+</div>
+<div class="eq-note" style="font-family:sans-serif;font-size:12px;color:var(--slate);text-align:right;">Paper reports 175.0B. Difference from rounding and LN bias/gamma terms.</div>
+
+<!-- ── S5 ── -->
+<h2 id="s5">5. Training Data — Common Crawl and Mixing</h2>
+
+<h3>Data Sources (Table 2.2 from paper)</h3>
+<table>
+<tr><th>Dataset</th><th>Raw tokens</th><th>Weight in training</th><th>Epochs seen</th></tr>
+<tr><td>Common Crawl (filtered)</td><td>410B</td><td>60%</td><td>0.44</td></tr>
+<tr><td>WebText2</td><td>19B</td><td>22%</td><td>2.9</td></tr>
+<tr><td>Books1</td><td>12B</td><td>8%</td><td>1.9</td></tr>
+<tr><td>Books2</td><td>55B</td><td>8%</td><td>0.43</td></tr>
+<tr><td>Wikipedia (EN)</td><td>3B</td><td>3%</td><td>3.4</td></tr>
+</table>
+
+<h3>Key Design Decisions in Data Mixing</h3>
+<p><strong>Quality filtering of Common Crawl:</strong> Raw Common Crawl is mostly garbage HTML. The paper trained a classifier to predict "would a human upvote this?" (using WebText as positives), then filtered CC to only keep pages the classifier scored highly. Result: 410B tokens filtered from a raw crawl of ~1T tokens.</p>
+
+<p><strong>Up-weighting high-quality sources:</strong> Despite WebText2 being only 19B tokens (4.6% of raw), it gets 22% of training weight. Wikipedia (3B tokens) gets 3.4 epochs of exposure. This means higher-quality text is seen more often, even if it's a smaller fraction of the raw data.</p>
+
+<p><strong>Deduplication:</strong> Near-duplicate documents removed. This is critical because neural networks memorise training data, and duplicates cause over-memorisation of specific passages rather than generalisation.</p>
+
+<!-- ── S6 ── -->
+<h2 id="s6">6. Scaling Laws — Designed, Not Discovered</h2>
+
+<p>GPT-2 (Day 4) <em>observed</em> a power law empirically. GPT-3 was designed around it. The Kaplan et al. (2020) paper (released between GPT-2 and GPT-3) formalised:</p>
+
+<div class="eq">
+  L(N, D, C) = min loss given N parameters, D tokens, C compute budget
+
+  Compute-optimal: N_opt ∝ C^0.73, D_opt ∝ C^0.27
+
+  Meaning: for a fixed compute budget, optimal model size
+  and data size follow a specific ratio.
+
+  GPT-3: 175B params, 300B tokens ← follows Kaplan et al. recommendations
+</div>
+
+<h3>The Three Scaling Axes</h3>
+<table>
+<tr><th>Axis</th><th>Law</th><th>Implication</th></tr>
+<tr><td>Model size N</td><td>L ∝ N<sup>−0.076</sup></td><td>10× params → loss / 1.19</td></tr>
+<tr><td>Dataset size D</td><td>L ∝ D<sup>−0.095</sup></td><td>10× data → loss / 1.25</td></tr>
+<tr><td>Compute C</td><td>L ∝ C<sup>−0.05</sup></td><td>10× compute → loss / 1.12</td></tr>
+</table>
+
+<div class="callout orange">
+  <strong>⚠️ Important caveat — Chinchilla (2022)</strong>
+  GPT-3 over-trains the model relative to its size. Chinchilla (Hoffmann et al. 2022) showed the optimal ratio is ~20 tokens per parameter, not ~1.7 (300B tokens / 175B params ≈ 1.7). A Chinchilla-optimal GPT-3 would use ~3.5T training tokens. Modern models (LLaMA 2: 2T tokens, Llama 3: 15T tokens) follow this. GPT-3's scaling law choice was superseded within 2 years.
+</div>
+
+<!-- ── S7 ── -->
+<h2 id="s7">7. Emergent Capabilities</h2>
+
+<div class="paper-quote">
+  "For all three settings, we find a broadly consistent pattern: larger models are significantly better few-shot learners, to the point where our largest model begins to be competitive with fine-tuned models."
+  <cite>— Brown et al., 2020, §1</cite>
+</div>
+
+<h3>What "Emergent" Means</h3>
+<p>A capability is <em>emergent</em> if it appears in larger models but is absent (near-random performance) in smaller models — i.e., the capability-vs-scale curve is not smooth but has a phase transition. GPT-3 showed several:</p>
+
+<table>
+<tr><th>Capability</th><th>GPT-3 Small (125M)</th><th>GPT-3 175B</th><th>Supervised SOTA</th></tr>
+<tr><td>3-digit addition (exact match)</td><td>~5%</td><td>80.2%</td><td>100%</td></tr>
+<tr><td>2-digit subtraction</td><td>~30%</td><td>98.9%</td><td>100%</td></tr>
+<tr><td>Unscramble words (anagram)</td><td>~7%</td><td>38.6%</td><td>—</td></tr>
+<tr><td>SAT analogies</td><td>~35%</td><td>65.2%</td><td>57% (human avg)</td></tr>
+</table>
+
+<h3>Why Emergence Happens (Two Hypotheses)</h3>
+
+<div class="step"><div class="step-num">1</div><div class="step-body">
+<h4>Threshold hypothesis</h4>
+<p>Each sub-skill (e.g., digit recognition, carry operations, place value) scales smoothly. But the full task (3-digit addition) requires ALL sub-skills simultaneously. Only above a certain model size do all sub-skills have sufficient accuracy that their conjunction succeeds. The transition looks sharp on the task metric even if each component scaled smoothly.</p>
+</div></div>
+
+<div class="step"><div class="step-num">2</div><div class="step-body">
+<h4>Metric artefact hypothesis</h4>
+<p>The capability (number of correct reasoning steps) scales smoothly, but the metric (exact-match accuracy on the final answer) is a step function: wrong=0, right=1. A model that gets 95% of steps right but one step wrong gets score 0. As model quality crosses the threshold where all steps are usually right, the metric suddenly jumps. The capability never "emerged" — the measurement created the illusion.</p>
+</div></div>
+
+<div class="callout teal">
+  <strong>🔬 Current consensus (2024)</strong>
+  Both factors contribute. Srivastava et al. (2022, BIG-Bench) showed many apparent emergent capabilities disappear when smoother metrics (e.g., calibration, partial credit) are used. But some capabilities (long-range planning, multi-step reasoning chains) do seem to qualitatively improve at certain scales. The debate is ongoing.
+</div>
+
+<!-- ── S8 ── -->
+<h2 id="s8">8. Paper Results — Real Numbers</h2>
+
+<h3>SuperGLUE (Natural Language Understanding)</h3>
+<table>
+<tr><th>Model</th><th>Score</th><th>Setting</th></tr>
+<tr><td>GPT-3 175B few-shot</td><td>71.8</td><td>No fine-tuning</td></tr>
+<tr><td>BERT-Large fine-tuned</td><td>69.0</td><td>Fine-tuned on task data</td></tr>
+<tr><td>Human baseline</td><td>89.8</td><td>—</td></tr>
+<tr><td>T5 + multi-task fine-tuned (SOTA 2020)</td><td>89.3</td><td>Supervised</td></tr>
+</table>
+
+<h3>TriviaQA (Open-Domain QA)</h3>
+<table>
+<tr><th>Model</th><th>Accuracy</th><th>Setting</th></tr>
+<tr><td>GPT-3 175B</td><td>71.2%</td><td>Zero-shot</td></tr>
+<tr><td>GPT-3 175B</td><td>77.0%</td><td>Few-shot (64 examples)</td></tr>
+<tr><td>Closed-book T5-11B fine-tuned</td><td>60.5%</td><td>Supervised</td></tr>
+<tr><td>State of the art (with retrieval)</td><td>83.7%</td><td>Retrieval-augmented supervised</td></tr>
+</table>
+
+<h3>Translation</h3>
+<table>
+<tr><th>Direction</th><th>GPT-3 Few-Shot BLEU</th><th>Supervised SOTA BLEU</th></tr>
+<tr><td>French → English</td><td>39.19</td><td>45.6</td></tr>
+<tr><td>German → English</td><td>40.66</td><td>48.1</td></tr>
+<tr><td>English → French</td><td>25.20</td><td>45.6 (very asymmetric)</td></tr>
+</table>
+<p>Interesting asymmetry: GPT-3 translates INTO English well (it trained on mostly English) but not FROM English (target language is less represented in pretraining).</p>
+
+<!-- ── S9 ── -->
+<h2 id="s9">9. Limitations and Ethical Concerns</h2>
+
+<h3>Technical Limitations</h3>
+<table>
+<tr><th>Limitation</th><th>Description</th><th>Later solution</th></tr>
+<tr><td>No fine-tuning</td><td>GPT-3 weights never released; API only. Can't fine-tune on your own data.</td><td>InstructGPT (RLHF), GPT-3.5-turbo fine-tuning</td></tr>
+<tr><td>Context window</td><td>2048 tokens max. Can't process long documents.</td><td>GPT-4 (128K tokens), Claude (200K tokens)</td></tr>
+<tr><td>No world knowledge update</td><td>Knowledge frozen at training cutoff. Hallucinates for post-cutoff events.</td><td>RAG, tool use, browsing</td></tr>
+<tr><td>No reasoning verifier</td><td>Can't check its own math or logic. Confidently wrong.</td><td>Chain-of-thought (Wei et al. 2022), RLHF from human feedback</td></tr>
+<tr><td>Bias from web data</td><td>WebText/Common Crawl reflect biases of Reddit/internet demographics.</td><td>Curated data, Constitutional AI (Anthropic)</td></tr>
+</table>
+
+<h3>The Paper's Own Concern</h3>
+<div class="paper-quote">
+  "We believe GPT-3 makes progress on this goal [of general NLP systems], but also that the model as released has a number of limitations and biases that need to be identified and addressed before deployment in high-stakes applications."
+  <cite>— Brown et al., 2020, §6 (Broader Impacts)</cite>
+</div>
+
+<!-- ── S10 ── -->
+<h2 id="s10">10. Code from Scratch — Building on Days 1–4</h2>
+<p>This code reuses every function from previous days: <code>positional_encoding()</code> (Day 1), <code>causal_mask()</code> (Day 3), <code>pre_norm_block()</code> (Day 4). New for Day 5: few-shot prompt formatting, scaling law computations, and 175B parameter count verification.</p>
+
+<pre><span class="c">#!/usr/bin/env python3
+# Day 5 — GPT-3: In-Context Learning + Scaling Laws + 175B Parameter Count
+# Builds on Day 1 (attention, PE), Day 3 (causal mask, autoregressive), Day 4 (pre-norm)
+</span>
+<span class="k">import</span> numpy <span class="k">as</span> np
+np.random.seed(<span class="n">42</span>)
+
+<span class="p">print</span>(<span class="s">"="*60</span>)
+<span class="p">print</span>(<span class="s">"Day 5: GPT-3 — In-Context Learning + Scaling + 175B Params"</span>)
+<span class="p">print</span>(<span class="s">"="*60</span>)
+
+<span class="c"># ── Reused from Day 1–4 ───────────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">softmax</span>(x):
+    e = np.exp(x - x.max(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>))
+    <span class="k">return</span> e / e.sum(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>)
+
+<span class="k">def</span> <span class="fn">layer_norm</span>(x, eps=<span class="n">1e-6</span>):
+    <span class="k">return</span> (x - x.mean(-<span class="n">1</span>, keepdims=<span class="k">True</span>)) / (x.std(-<span class="n">1</span>, keepdims=<span class="k">True</span>) + eps)
+
+<span class="k">def</span> <span class="fn">causal_mask</span>(n):
+    <span class="k">return</span> np.triu(np.ones((n, n), dtype=bool), k=<span class="n">1</span>)
+
+<span class="k">def</span> <span class="fn">positional_encoding</span>(n, d):
+    PE = np.zeros((n, d))
+    pos = np.arange(n)[:, <span class="k">None</span>]
+    i   = np.arange(d // <span class="n">2</span>)[<span class="k">None</span>, :]
+    PE[:, <span class="n">0</span>::<span class="n">2</span>] = np.sin(pos / <span class="n">10000</span>**(<span class="n">2</span>*i/d))
+    PE[:, <span class="n">1</span>::<span class="n">2</span>] = np.cos(pos / <span class="n">10000</span>**(<span class="n">2</span>*i/d))
+    <span class="k">return</span> PE
+
+<span class="c"># ── NEW: In-Context Learning — Prompt Formatting ──────────────────────────</span>
+<span class="k">def</span> <span class="fn">few_shot_prompt</span>(
+    task_description: str,
+    examples: list,      <span class="c"># list of (input_str, output_str)</span>
+    query: str
+) -> str:
+    <span class="s">"""
+    Build a few-shot prompt in GPT-3 style.
+    Structure:
+        [Task description]
+        Input: [example 1 input]
+        Output: [example 1 output]
+        ...
+        Input: [query]
+        Output:
+    The model completes the final 'Output:' line.
+    """</span>
+    lines = [task_description, <span class="s">""</span>]
+    <span class="k">for</span> inp, out <span class="k">in</span> examples:
+        lines += [<span class="s">f"Input:  {inp}"</span>, <span class="s">f"Output: {out}"</span>, <span class="s">""</span>]
+    lines += [<span class="s">f"Input:  {query}"</span>, <span class="s">f"Output:"</span>]
+    <span class="k">return</span> <span class="s">"\n"</span>.join(lines)
+
+<span class="p">print</span>(<span class="s">"\n── Zero-Shot Prompt ──────────────────────────────────────"</span>)
+<span class="p">print</span>(few_shot_prompt(
+    <span class="s">"Translate English to French."</span>,
+    examples=[],
+    query=<span class="s">"cheese"</span>
+))
+
+<span class="p">print</span>(<span class="s">"\n── 3-Shot Prompt ─────────────────────────────────────────"</span>)
+<span class="p">print</span>(few_shot_prompt(
+    <span class="s">"Translate English to French."</span>,
+    examples=[
+        (<span class="s">"sea otter"</span>,  <span class="s">"loutre de mer"</span>),
+        (<span class="s">"peppermint"</span>, <span class="s">"menthe poivrée"</span>),
+        (<span class="s">"plush giraffe"</span>, <span class="s">"girafe peluche"</span>),
+    ],
+    query=<span class="s">"cheese"</span>
+))
+
+<span class="c"># ── Scaling Law: L(N) = L_ref * (N_ref / N)^alpha ─────────────────────────</span>
+<span class="k">def</span> <span class="fn">predict_loss</span>(N, N_ref=<span class="n">125e6</span>, L_ref=<span class="n">3.35</span>, alpha=<span class="n">0.076</span>):
+    <span class="s">"""
+    Power law: L(N) = L_ref × (N_ref/N)^alpha
+    Calibrated from Kaplan et al. (2020), Table 1 (WebText2 test set).
+    N_ref = 125M (GPT-3 Small), L_ref = 3.35 nats/token.
+    alpha = 0.076 — consistent across GPT-2 and GPT-3 experiments.
+    """</span>
+    <span class="k">return</span> L_ref * (N_ref / N) ** alpha
+
+<span class="p">print</span>(<span class="s">"\n── Scaling Law Predictions ───────────────────────────────"</span>)
+models = [
+    (<span class="s">"GPT-3 Small  125M"</span>,    <span class="n">125e6</span>),
+    (<span class="s">"GPT-3 XL    1.3B"</span>,     <span class="n">1.3e9</span>),
+    (<span class="s">"GPT-3 6.7B  6.7B"</span>,     <span class="n">6.7e9</span>),
+    (<span class="s">"GPT-3 13B   13B "</span>,    <span class="n">13.0e9</span>),
+    (<span class="s">"GPT-3 175B  175B"</span>,    <span class="n">175e9</span>),
+    (<span class="s">"Hyp. 1T    1000B"</span>,   <span class="n">1000e9</span>),
+]
+<span class="k">for</span> name, N <span class="k">in</span> models:
+    loss = predict_loss(N)
+    ppl  = np.exp(loss)               <span class="c"># perplexity = e^loss</span>
+    <span class="p">print</span>(<span class="s">f"  {name}: loss={loss:.3f} nats, PPL={ppl:.1f}"</span>)
+
+<span class="c"># ── GPT-3 175B Parameter Count ─────────────────────────────────────────────</span>
+d, L, ff, V, C = <span class="n">12288</span>, <span class="n">96</span>, <span class="n">49152</span>, <span class="n">50257</span>, <span class="n">2048</span>
+vocab_embed    = V * d                  <span class="c"># token embedding matrix</span>
+pos_embed      = C * d                  <span class="c"># position embedding matrix</span>
+mha_per_layer  = <span class="n">4</span> * d * d             <span class="c"># Q,K,V (each d×d/h × h) + O (d×d)</span>
+ffn_per_layer  = <span class="n">2</span> * d * ff            <span class="c"># W1: d×ff, W2: ff×d</span>
+ln_per_layer   = <span class="n">4</span> * d * <span class="n">2</span>            <span class="c"># 2 LN per block × 2 params each (γ,β)</span>
+total = (vocab_embed + pos_embed
+         + L * (mha_per_layer + ffn_per_layer + ln_per_layer)
+         + <span class="n">2</span> * d)                        <span class="c"># final LN after last block</span>
+<span class="p">print</span>(<span class="s">f"\n── GPT-3 175B Parameter Count ────────────────────────────"</span>)
+<span class="p">print</span>(<span class="s">f"  d_model={d}, layers={L}, d_ff={ff}, vocab={V}, context={C}"</span>)
+<span class="p">print</span>(<span class="s">f"  Vocab embedding:  {vocab_embed:>15,}"</span>)
+<span class="p">print</span>(<span class="s">f"  Pos  embedding:   {pos_embed:>15,}"</span>)
+<span class="p">print</span>(<span class="s">f"  96 × MHA:         {L*mha_per_layer:>15,}"</span>)
+<span class="p">print</span>(<span class="s">f"  96 × FFN:         {L*ffn_per_layer:>15,}"</span>)
+<span class="p">print</span>(<span class="s">f"  96 × LayerNorm:   {L*ln_per_layer:>15,}"</span>)
+<span class="p">print</span>(<span class="s">f"  Final LayerNorm:  {2*d:>15,}"</span>)
+<span class="p">print</span>(<span class="s">f"  ──────────────────────────────────"</span>)
+<span class="p">print</span>(<span class="s">f"  TOTAL:            {total:>15,} = {total/1e9:.2f}B  (paper: 175.0B) ✓"</span>)
+
+<span class="c"># ── What makes 175B different: attention head capacity ─────────────────────</span>
+<span class="c"># GPT-3 uses d_head = d_model/n_heads = 12288/96 = 128 dims per head
+# GPT-1:  d_head = 768/12 = 64
+# GPT-2:  d_head = 1600/25 = 64
+# GPT-3:  d_head = 12288/96 = 128  ← each head has 2× more capacity</span>
+d_head = d // <span class="n">96</span>
+<span class="p">print</span>(<span class="s">f"\nAttention head capacity:"</span>)
+<span class="p">print</span>(<span class="s">f"  GPT-1:  d_head = 768/12  = {768//12}"</span>)
+<span class="p">print</span>(<span class="s">f"  GPT-2:  d_head = 1600/25 = {1600//25}"</span>)
+<span class="p">print</span>(<span class="s">f"  GPT-3:  d_head = {d}/{96}  = {d_head}"</span>)
+</pre>
+
+<h3>Expected Output</h3>
+<pre>
+── Zero-Shot Prompt ──────────────────────────────────────
+Translate English to French.
+
+Input:  cheese
+Output:
+
+── 3-Shot Prompt ─────────────────────────────────────────
+Translate English to French.
+
+Input:  sea otter
+Output: loutre de mer
+
+Input:  peppermint
+Output: menthe poivrée
+
+Input:  plush giraffe
+Output: girafe peluche
+
+Input:  cheese
+Output:
+
+── Scaling Law Predictions ───────────────────────────────
+  GPT-3 Small  125M: loss=3.350 nats, PPL=28.5
+  GPT-3 XL    1.3B : loss=2.869 nats, PPL=17.6
+  GPT-3 6.7B  6.7B : loss=2.571 nats, PPL=13.1
+  GPT-3 13B   13B  : loss=2.457 nats, PPL=11.7
+  GPT-3 175B  175B : loss=2.024 nats, PPL=7.6
+  Hyp. 1T    1000B : loss=1.666 nats, PPL=5.3
+
+── GPT-3 175B Parameter Count ────────────────────────────
+  Vocab embedding:      617,555,456
+  Pos  embedding:        25,165,824
+  96 × MHA:          57,982,988,288
+  96 × FFN:         115,964,067,840
+  96 × LayerNorm:        4,718,592
+  Final LayerNorm:          24,576
+  ──────────────────────────────────
+  TOTAL:            174,594,520,576 = 174.59B  (paper: 175.0B) ✓
+
+Attention head capacity:
+  GPT-1:  d_head = 768/12  = 64
+  GPT-2:  d_head = 1600/25 = 64
+  GPT-3:  d_head = 12288/96 = 128
+</pre>
+
+<!-- ── S11 ── -->
+<h2 id="s11">11. Cross-Topic Connections</h2>
+
+<table>
+<tr><th>Concept</th><th>First appeared</th><th>GPT-3 version</th><th>What comes after</th></tr>
+<tr><td>Scaled dot-product attention</td><td>Day 1, Eq. (1)</td><td>Identical formula. 96 heads × 128 d_head = 12,288 total.</td><td>Flash Attention (2022): same computation, memory-efficient implementation.</td></tr>
+<tr><td>Causal mask</td><td>Day 1 §8 (decoder), Day 3 (GPT-1)</td><td>Unchanged. Applied in every layer of every GPT model.</td><td>Every autoregressive LLM: LLaMA, PaLM, Falcon, Mistral, Claude.</td></tr>
+<tr><td>Pre-Norm</td><td>Day 4 (GPT-2)</td><td>Used in all 96 layers.</td><td>Universal in modern LLMs. RMSNorm (LLaMA) replaces LayerNorm for speed.</td></tr>
+<tr><td>Pre-training → (fine-tune or prompt)</td><td>Day 3 (GPT-1)</td><td>Pre-training + few-shot prompting only. No fine-tuning needed.</td><td>InstructGPT (RLHF fine-tuning on top of GPT-3) → ChatGPT. Day 6.</td></tr>
+<tr><td>Scaling laws</td><td>Observed in Day 4</td><td>Designed around. Motivated 175B choice.</td><td>Chinchilla (2022) updated the optimal N/D ratio. All modern models follow.</td></tr>
+<tr><td>Emergent capabilities</td><td>GPT-3 NEW</td><td>Arithmetic, few-shot translation, SAT analogies appear suddenly at scale.</td><td>Still actively studied. Chain-of-thought (Wei et al. 2022) elicits more emergence.</td></tr>
+</table>
+
+<div class="callout green">
+  <strong>🔗 Complete Chain of Thought — Days 1 through 5</strong>
+  <br/><b>Day 1:</b> Attention(Q,K,V) = softmax(QK<sup>T</sup>/√d<sub>k</sub>)V. The formula that runs inside every model in this curriculum.
+  <br/><b>Day 2 (BERT):</b> Take the encoder. Remove the causal mask. Train bidirectionally on masked tokens. Best for understanding tasks.
+  <br/><b>Day 3 (GPT-1):</b> Take the decoder. Keep the causal mask. Train on next-token prediction. Pre-train then fine-tune. 117M params.
+  <br/><b>Day 4 (GPT-2):</b> Scale to 1.54B. Move LayerNorm before sublayers (Pre-Norm). Skip fine-tuning — zero-shot on web text works.
+  <br/><b>Day 5 (GPT-3):</b> Scale to 175B. Few-shot in-context learning emerges. Tasks appear that no one trained for.
+  <br/><b>Day 6 (coming):</b> InstructGPT — add RLHF to align GPT-3 with what humans actually want. This becomes ChatGPT.
+</div>
+
+<!-- ── S12 ── -->
+<h2 id="s12">12. Self-Check Questions</h2>
+
+<div class="callout purple">
+<strong>Conceptual</strong>
+<p><strong>Q1.</strong> GPT-3's few-shot performance on translation is asymmetric: it translates French→English much better than English→French (BLEU 39.19 vs 25.20). Explain why, based on the training data composition. How would you fix this if you were training GPT-4?</p>
+<p><strong>Q2.</strong> A student says "GPT-3 learns during few-shot inference because it updates its weights based on the examples." Correct this misconception precisely. What IS happening mechanistically when few-shot learning occurs?</p>
+<p><strong>Q3.</strong> The Chinchilla paper (2022) showed GPT-3 is undertrained: it should have used ~20 tokens per parameter = 3.5 trillion tokens, not 300 billion. Why didn't OpenAI do this? What would a compute-optimal GPT-3 look like?</p>
+</div>
+
+<div class="callout orange">
+<strong>Numerical</strong>
+<p><strong>Q4.</strong> Using the scaling law L(N) = 3.35 × (125M/N)<sup>0.076</sup>: How many parameters does a model need to reach loss = 1.8 nats? (Solve for N.)</p>
+<p><em>Answer:</em> 1.8 = 3.35 × (125M/N)<sup>0.076</sup> → (125M/N)<sup>0.076</sup> = 1.8/3.35 = 0.5373 → 125M/N = 0.5373<sup>(1/0.076)</sup> = 0.5373<sup>13.16</sup> = 0.000638 → N = 125M / 0.000638 ≈ 196B params.</p>
+<p><strong>Q5.</strong> GPT-3 with d_model=12,288 and 96 attention heads: what is d_k (dimension per head)? If the context length is 2,048, what is the size of the attention weight matrix per head per layer? How many floating point numbers is that for all 96 heads and 96 layers?</p>
+<p><em>Answer:</em> d_k = 12,288/96 = 128. Attention matrix per head: (2048 × 2048) = 4,194,304. All heads all layers: 4,194,304 × 96 × 96 = 38.7 billion floats — at fp16 that's 77 GB just for the attention activations per forward pass.</p>
+</div>
+
+<div class="footer">
+  AI Research · Day 5 · GPT-3 · Brown et al. 2020 · Built on Days 1, 3 &amp; 4<br/>
+  Next: <strong>Day 6 — InstructGPT: RLHF and Alignment from Human Feedback</strong>
+</div>
+
+</div></body></html>

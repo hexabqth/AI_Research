@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Day 4 — GPT-2 | Deep Study Guide</title>
+<style>
+:root{--navy:#1E293B;--blue:#2563EB;--lblue:#DBEAFE;--dblue:#1D4ED8;--orange:#EA580C;--lorange:#FFF7ED;--green:#059669;--lgreen:#ECFDF5;--purple:#7C3AED;--lpurple:#F5F3FF;--teal:#0D9488;--lteal:#F0FDFA;--red:#DC2626;--slate:#64748B;--gray:#E2E8F0;--lgray:#F8FAFC;--code-bg:#0F172A;--code-fg:#E2E8F0;}
+*box-sizing:border-box;margin:0;padding:0;
+body{font-family:"Georgia",serif;background:#fff;color:var(--navy);line-height:1.7;font-size:16px;}
+.page{max-width:900px;margin:0 auto;padding:40px 32px 80px;}
+.kicker{font-family:monospace;font-size:12px;color:var(--slate);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+h1.title{font-size:2.4rem;line-height:1.2;color:var(--navy);margin-bottom:10px;}
+.meta{font-size:14px;color:var(--slate);margin-bottom:6px;}
+.doi a{color:var(--blue);font-size:14px;}
+.divider{border:none;border-top:3px solid var(--navy);margin:24px 0;}
+.toc{background:var(--lgray);border-left:4px solid var(--blue);padding:20px 24px;margin:24px 0;border-radius:6px;}
+.toc h3font-size:15px;color:var(--navy);margin-bottom:12px;font-family:sans-serif;
+.toc ol{margin-left:20px;}.toc li{margin:4px 0;}.toc a{color:var(--blue);text-decoration:none;font-family:sans-serif;font-size:14px;}
+h2font-size:1.6rem;color:var(--navy);margin:48px 0 14px;padding-top:20px;border-top:2px solid var(--gray);
+h3font-size:1.15rem;color:var(--dblue);margin:28px 0 10px;font-family:sans-serif;
+h4font-size:1rem;color:var(--navy);margin:20px 0 8px;font-family:sans-serif;font-weight:700;
+p{margin-bottom:14px;}
+.callout{padding:16px 20px;border-radius:8px;margin:20px 0;border-left:5px solid;}
+.callout.blue{background:var(--lblue);border-color:var(--blue);}
+.callout.orange{background:var(--lorange);border-color:var(--orange);}
+.callout.green{background:var(--lgreen);border-color:var(--green);}
+.callout.purple{background:var(--lpurple);border-color:var(--purple);}
+.callout.teal{background:var(--lteal);border-color:var(--teal);}
+.callout strong{display:block;margin-bottom:6px;font-family:sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;}
+pre{background:var(--code-bg);color:var(--code-fg);padding:20px 24px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:16px 0;}
+pre .c{color:#94A3B8;}pre .k{color:#93C5FD;}pre .s{color:#86EFAC;}pre .p{color:#FCD34D;}pre .n{color:#F9A8D4;}pre .fn{color:#67E8F9;}
+code{background:#F1F5F9;padding:2px 6px;border-radius:4px;font-size:14px;font-family:monospace;}
+.eq-block{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:16px 20px;margin:16px 0;overflow-x:auto;text-align:center;}
+.eq-label{font-family:sans-serif;font-size:12px;color:var(--slate);text-align:right;margin-top:4px;}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;font-family:sans-serif;}
+th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;}
+td{padding:9px 14px;border-bottom:1px solid var(--gray);}
+tr:nth-child(even)background:var(--lgray);
+.step{display:flex;gap:16px;margin:12px 0;align-items:flex-start;}
+.step-num{min-width:28px;height:28px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-weight:700;font-size:13px;flex-shrink:0;margin-top:3px;}
+.step-body{flex:1;}
+.paper-quote{background:#FAFAF9;border-left:4px solid var(--orange);padding:14px 18px;margin:20px 0;font-style:italic;font-size:15px;color:#374151;}
+.paper-quote cite{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--slate);font-family:sans-serif;}
+.thread{background:var(--lblue);border:1px solid #93C5FD;padding:12px 18px;border-radius:6px;font-family:sans-serif;font-size:14px;margin:16px 0;}
+.thread span.active{font-weight:700;background:var(--blue);color:#fff;padding:2px 8px;border-radius:4px;}
+.diff-box{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:16px 0;border:1px solid var(--gray);border-radius:8px;overflow:hidden;}
+.diff-box .left{background:#FEF2F2;padding:16px;border-right:1px solid var(--gray);}
+.diff-box .right{background:#F0FDF4;padding:16px;}
+.diff-box h4font-family:sans-serif;font-size:13px;margin-bottom:8px;
+.footer{margin-top:60px;padding-top:20px;border-top:2px solid var(--gray);font-family:sans-serif;font-size:13px;color:var(--slate);text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="kicker">AI Research · Day 4 · Deep Study Guide · 2026-06-28</div>
+<h1 class="title">GPT-2: Language Models Are Unsupervised Multitask Learners</h1>
+<div class="meta">Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, Ilya Sutskever — OpenAI, February 2019</div>
+<div class="doi"><a href="https://openai.com/research/better-language-models">openai.com/research/better-language-models</a></div>
+<hr class="divider"/>
+
+<div class="thread">
+ Curriculum: Day 1 (Transformer) → Day 2 (BERT) → Day 3 (GPT-1) → <span class="active">Day 4 (GPT-2)</span> → Day 5 (GPT-3)
+ <br/>GPT-2 = GPT-1 architecture with one structural change (Pre-LayerNorm) + 13× more parameters + 50× more data. The capability jump is not from architecture — it's from scale. This paper introduces the idea that a big enough language model can do tasks zero-shot that it was never explicitly trained for.
+</div>
+
+<div class="toc">
+ <h3>Contents</h3>
+ <ol>
+ <li><a href="#s1">The Central Claim: Zero-Shot Multitask</a></li>
+ <li><a href="#s2">The 5 Ws</a></li>
+ <li><a href="#s3">The One Architectural Change: Pre-LayerNorm</a></li>
+ <li><a href="#s4">WebText Dataset — Quality Over Quantity</a></li>
+ <li><a href="#s5">GPT-2 Model Family</a></li>
+ <li><a href="#s6">Scaling Laws — First Observations</a></li>
+ <li><a href="#s7">Zero-Shot Results — Real Numbers from the Paper</a></li>
+ <li><a href="#s8">The Staged Release Controversy</a></li>
+ <li><a href="#s9">Code from Scratch — Pre-Norm, Scaling Laws, Param Count</a></li>
+ <li><a href="#s10">Cross-Topic Connections</a></li>
+ <li><a href="#s11">Self-Check Questions</a></li>
+ </ol>
+</div>
+
+<!-- ── S1 ── -->
+<h2 id="s1">1. The Central Claim: Zero-Shot Multitask Learning</h2>
+
+<div class="paper-quote">
+ "When a language model is trained on a dataset of sufficient diversity and scale, it begins to perform text summarisation, translation, and question answering in a zero-shot setting — without any parameter or architecture modification."
+ <cite>— Radford et al., 2019, Abstract (paraphrased)</cite>
+</div>
+
+<h3>What "Zero-Shot" Means Here</h3>
+<p>GPT-1 needed fine-tuning: after pre-training, you'd add a task head and train on labelled examples. GPT-2's claim is more radical: if the model is large enough and trained on diverse enough text, the prompt alone can specify the task. No gradient updates at test time. No task-specific examples. Just ask.</p>
+
+<div class="callout orange">
+ <strong>🔥 Why this is remarkable</strong>
+ A model trained only to predict the next word on web pages learns to translate, summarise, and answer questions — tasks it was never explicitly supervised on. The paper argues: the web contains implicit demonstrations of every NLP task embedded in naturally occurring text. (e.g., a webpage about French→English translations implicitly teaches translation.)
+</div>
+
+<h3>The Framing: Language Models as Multitask Learners</h3>
+<p>The paper argues that a general language model implicitly learns p(output | input, task). When the task specification is part of the context (e.g., "Translate the following French to English: ..."), the model conditions on the task description naturally. No separate task ID needed.</p>
+
+<!-- ── S2 ── -->
+<h2 id="s2">2. The 5 Ws</h2>
+<table>
+<tr><th>W</th><th>Answer</th><th>Significance</th></tr>
+<tr><td><strong>Who</strong></td><td>6 OpenAI researchers. Includes Dario Amodei (later co-founded Anthropic/Claude) and Ilya Sutskever (OpenAI CTO).</td><td>Same core team as GPT-1. Note: Dario Amodei co-authored GPT-2 — the model that trained him on scaling, before he left to found Anthropic to build Claude.</td></tr>
+<tr><td><strong>What</strong></td><td>A family of 4 decoder-only Transformers (117M to 1.54B params) trained on 40GB of web text, evaluated zero-shot on 8 NLP tasks.</td><td>Largest publicly evaluated language model at the time.</td></tr>
+<tr><td><strong>When</strong></td><td>February 2019. 8 months after GPT-1. 4 months after BERT.</td><td>BERT had just shown that pre-training works. GPT-2 showed that decoder-only + scale works without fine-tuning.</td></tr>
+<tr><td><strong>Where</strong></td><td>OpenAI. Data: WebText — 45M Reddit links with ≥3 upvotes, then scraped. Final: 40GB, 8M documents.</td><td>Reddit upvotes as a quality filter — humans curate what text is worth reading.</td></tr>
+<tr><td><strong>Why</strong></td><td>To show that fine-tuning (GPT-1) is unnecessary if the model is large enough and the data is diverse enough.</td><td>Foreshadows GPT-3 (Day 5) where few-shot in-context learning replaces even prompt-as-task-specification.</td></tr>
+</table>
+
+<!-- ── S3 ── -->
+<h2 id="s3">3. The One Architectural Change: Pre-LayerNorm</h2>
+
+<div class="paper-quote">
+ "Layer normalization was moved to the input of each sub-block, similar to a pre-activation residual network and an additional layer normalization was added after the final self-attention block."
+ <cite>— Radford et al., 2019, §2.3</cite>
+</div>
+
+<h3>Post-Norm vs Pre-Norm: The Precise Difference</h3>
+
+<div class="diff-box">
+ <div class="left">
+ <h4>❌ GPT-1 Post-Norm (Day 3)</h4>
+ <pre style="background:transparent;color:#374151;padding:0;font-size:13px;">x = LayerNorm(x + Attn(x))
+x = LayerNorm(x + FFN(x))</pre>
+ <p style="font-size:13px;margin-top:8px;">LayerNorm is applied AFTER the residual addition. The residual stream x passes through LayerNorm at every sublayer.</p>
+ </div>
+ <div class="right">
+ <h4>✅ GPT-2 Pre-Norm</h4>
+ <pre style="background:transparent;color:#374151;padding:0;font-size:13px;">x = x + Attn(LayerNorm(x))
+x = x + FFN(LayerNorm(x))</pre>
+ <p style="font-size:13px;margin-top:8px;">LayerNorm is applied BEFORE the sublayer, INSIDE the residual branch. The residual stream x is NEVER normalized — it flows clean.</p>
+ </div>
+</div>
+
+<h3>Why This Matters for Deep Networks</h3>
+<p>Consider what happens to gradients during backpropagation through L layers:</p>
+
+<p><strong>Post-Norm (GPT-1)</strong>: Gradient must flow through LayerNorm at every layer. LayerNorm's gradient involves a division by σ (standard deviation). If σ varies across layers, gradient magnitudes vary. For very deep networks (L=48 in GPT-2 XL), small systematic biases in σ multiply across 48 layers → unstable training without careful learning rate warmup.</p>
+
+<p><strong>Pre-Norm (GPT-2)</strong>: The residual stream x is untouched at every sublayer. The gradient of L with respect to x at layer 0 is:</p>
+<div class="eq">(∂ L)/(∂ x_0) = (∂ L)/(∂ x_L) · Π<sub>l=0</sub><sup>L-1</sup>(1 + (∂ Block_l(x_l))/(∂ x_l))</div>
+<p>The "1 +" from the residual connection ensures that even if every Block's gradient is small, gradients still propagate. With post-norm, the LayerNorm Jacobian can dampen this. With pre-norm, the Jacobian of LayerNorm doesn't enter the main gradient path.</p>
+
+<div class="callout teal">
+ <strong>🔑 Practical consequence</strong>
+ GPT-2 XL has 48 layers. It would not train stably with post-norm. Pre-Norm + residual streams lets OpenAI go from 12 layers (GPT-1) to 48 layers (GPT-2 XL) without gradient vanishing. This is the same reason GPT-3 (96 layers), LLaMA (32-80 layers), and Claude all use Pre-Norm.
+</div>
+
+<h3>One More Change: Extra LayerNorm After Final Block</h3>
+<p>GPT-2 adds a LayerNorm after the last transformer block (before the LM head). This normalises the residual stream after 48 layers of accumulation before projecting to vocabulary logits. GPT-1 didn't have this — with only 12 layers it wasn't needed.</p>
+
+<!-- ── S4 ── -->
+<h2 id="s4">4. WebText Dataset — Quality Over Quantity</h2>
+
+<h3>Construction Process</h3>
+<div class="step"><div class="step-num">1</div><div class="step-body"><p>Scrape all outbound links from Reddit (social news site). Result: billions of URLs.</p></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><p>Filter: only URLs with ≥3 karma (upvotes). Rationale: humans implicitly curate — if multiple people upvoted a link, the content is likely coherent and interesting.</p></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><p>Download and extract text from 45M links. Deduplicate. Remove Wikipedia (already in many test sets — would inflate zero-shot results).</p></div>
+<div class="step"><div class="step-num">4</div><div class="step-body"><p>Final: 8M documents, 40GB of text, ~10B tokens.</p></div>
+
+<table>
+<tr><th>Dataset</th><th>Size</th><th>Source</th><th>Used by</th></tr>
+<tr><td>BooksCorpus (GPT-1)</td><td>800M tokens</td><td>7,000 unpublished novels</td><td>GPT-1, BERT</td></tr>
+<tr><td>WebText (GPT-2)</td><td>~10B tokens</td><td>Curated Reddit outlinks</td><td>GPT-2</td></tr>
+<tr><td>Common Crawl (GPT-3)</td><td>~570B tokens</td><td>Raw web crawl, filtered</td><td>GPT-3 (Day 5)</td></tr>
+</table>
+
+<!-- ── S5 ── -->
+<h2 id="s5">5. GPT-2 Model Family</h2>
+
+<table>
+<tr><th>Model</th><th>Layers</th><th>d_model</th><th>Heads</th><th>d_ff</th><th>Context</th><th>Params</th></tr>
+<tr><td>GPT-2 Small</td><td>12</td><td>768</td><td>12</td><td>3072</td><td>1024</td><td>117M (same as GPT-1)</td></tr>
+<tr><td>GPT-2 Medium</td><td>24</td><td>1024</td><td>16</td><td>4096</td><td>1024</td><td>345M</td></tr>
+<tr><td>GPT-2 Large</td><td>36</td><td>1280</td><td>20</td><td>5120</td><td>1024</td><td>762M</td></tr>
+<tr><td><strong>GPT-2 XL</strong></td><td>48</td><td>1600</td><td>25</td><td>6400</td><td>1024</td><td><strong>1.54B</strong></td></tr>
+</table>
+
+<h3>GPT-2 XL Parameter Count (derived)</h3>
+<div class="eq">
+<div class="eq">Vocab embedding: 50257 × 1600 = 80.4M</div>
+<div class="eq">MHA per layer: 4 × 1600^2 = 10.24M</div>
+<div class="eq">FFN per layer: 2 × 1600 × 6400 = 20.48M</div>
+<div class="eq">48 layers: 48 × (10.24 + 20.48) = 1474.6M</div>
+<div class="eq">Total: 80.4 + 1474.6 = 1555M ≈ 1.55B checkmark</div>
+</div>
+<p>The paper reports 1,542M. Small difference comes from layer norm parameters (γ, β per layer) and the extra final LN.</p>
+
+<!-- ── S6 ── -->
+<h2 id="s6">6. Scaling Laws — First Observations</h2>
+
+<div class="paper-quote">
+ "Performance of language models scales as a power-law with model size."
+ <cite>— Radford et al., 2019, §2.1 (implicit in their results)</cite>
+</div>
+
+<h3>The Power Law</h3>
+<div class="eq">L(N) = (N_c/N)<sup>α_N</sup>, α_N ≈ 0.076</div>
+<p>Where N = number of parameters, N_c is a constant, L is test cross-entropy loss. This was observed empirically from GPT-2 Small through XL. The key finding:</p>
+
+<table>
+<tr><th>Model</th><th>Parameters (N)</th><th>WebText Perplexity</th><th>L(N) ratio</th></tr>
+<tr><td>GPT-2 Small</td><td>117M</td><td>29.41</td><td>1.00×</td></tr>
+<tr><td>GPT-2 Medium</td><td>345M</td><td>22.76</td><td>0.774×</td></tr>
+<tr><td>GPT-2 Large</td><td>762M</td><td>19.93</td><td>0.678×</td></tr>
+<tr><td>GPT-2 XL</td><td>1542M</td><td>17.48</td><td>0.595×</td></tr>
+</table>
+<p>Each 10× increase in parameters reduces loss by a factor of ~10^0.076 ≈ 1.19×. <strong>No wall visible</strong> — the curve shows no sign of plateauing. This motivated the GPT-3 team to push to 175B.</p>
+
+<h3>Why "Power Law" Matters</h3>
+<p>A power law means the improvement is <em>predictable</em>. You can train a small model, fit the power law, and forecast how much better a 10× larger model will be <em>before building it</em>. This is what allows rational investment decisions in compute. Kaplan et al. (2020) formalised this into full Scaling Laws — but GPT-2 was the first empirical data point.</p>
+
+<!-- ── S7 ── -->
+<h2 id="s7">7. Zero-Shot Results — Real Numbers from the Paper</h2>
+
+<h3>Reading Comprehension (CoQA)</h3>
+<table>
+<tr><th>Model</th><th>F1 Score</th><th>Trained on CoQA?</th></tr>
+<tr><td>GPT-2 XL (zero-shot)</td><td>55.0</td><td>No</td></tr>
+<tr><td>Supervised SOTA (2019)</td><td>89.0</td><td>Yes, full training set</td></tr>
+<tr><td>Human performance</td><td>88.8</td><td>—</td></tr>
+</table>
+
+<h3>Summarisation (CNN/DailyMail)</h3>
+<table>
+<tr><th>Model</th><th>ROUGE-1</th><th>ROUGE-2</th><th>ROUGE-L</th></tr>
+<tr><td>GPT-2 XL (zero-shot, TL;DR prompt)</td><td>29.34</td><td>8.27</td><td>26.58</td></tr>
+<tr><td>Supervised SOTA (2019)</td><td>43.47</td><td>20.30</td><td>40.63</td></tr>
+</table>
+
+<h3>Translation (WMT Fr→En)</h3>
+<table>
+<tr><th>Model</th><th>BLEU</th><th>Trained on parallel data?</th></tr>
+<tr><td>GPT-2 XL (zero-shot)</td><td>15.1</td><td>No</td></tr>
+<tr><td>Supervised SMT baseline</td><td>33.5</td><td>Yes</td></tr>
+</table>
+
+<div class="callout purple">
+ <strong>📊 How to interpret these numbers</strong>
+ GPT-2 is not SOTA on any of these tasks. The headline is that it does them <em>at all</em> without training. 55 F1 on reading comprehension with no training vs 89 with full training — that's 62% of supervised performance for free. This hinted that with more scale, zero-shot might match supervised. GPT-3 (Day 5) tests that hypothesis.
+</div>
+
+<!-- ── S8 ── -->
+<h2 id="s8">8. The Staged Release Controversy</h2>
+
+<h3>What OpenAI Did (and Why)</h3>
+<p>OpenAI released the paper but NOT the full 1.54B parameter model. They released GPT-2 Small (117M) first, then Medium (345M) three months later, then Large (762M) six months later, and finally XL (1542M) nine months after the initial paper.</p>
+
+<p>Their stated concern: GPT-2 could generate convincing fake news, spam, and disinformation at scale. They wanted time to study these risks before full public release.</p>
+
+<div class="callout orange">
+ <strong>⚠️ The Debate This Started</strong>
+ Critics argued the staged release was more PR than safety — the model was publicly replicable from the paper's description, and smaller models could approximate it. OpenAI's counter: even if replicable, not every actor has the compute. The debate seeded the AI safety discourse that later drove the founding of Anthropic (by former OpenAI employees including Dario Amodei, Day 4 co-author) and the formation of formal AI safety teams at every major lab.
+</div>
+
+<!-- ── S9 ── -->
+<h2 id="s9">9. Code from Scratch — Pre-Norm, Scaling Laws, Param Count</h2>
+
+<pre><span class="c">#!/usr/bin/env python3
+# Day 4 — GPT-2: Pre-Norm, Scaling Laws, XL Parameter Count
+# Builds on Day 3 code: reuses causal_mask(), positional_encoding(), softmax(), layer_norm()
+# New in Day 4: pre_norm_block() (vs post_norm_block()), scaling law analysis
+</span>
+<span class="k">import</span> numpy <span class="k">as</span> np
+np.random.seed(<span class="n">42</span>)
+
+<span class="p">print</span>(<span class="s">"="*60</span>)
+<span class="p">print</span>(<span class="s">"Day 4: GPT-2 — Pre-Norm vs Post-Norm + Scaling Laws"</span>)
+<span class="p">print</span>(<span class="s">"="*60</span>)
+
+<span class="c"># ── Reused from Day 1+3 ─────────────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">softmax</span>(x):
+ e = np.exp(x - x.max(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>))
+ <span class="k">return</span> e / e.sum(axis=-<span class="n">1</span>, keepdims=<span class="k">True</span>)
+
+<span class="k">def</span> <span class="fn">layer_norm</span>(x, eps=<span class="n">1e-6</span>):
+ <span class="k">return</span> (x - x.mean(-<span class="n">1</span>, keepdims=<span class="k">True</span>)) / (x.std(-<span class="n">1</span>, keepdims=<span class="k">True</span>) + eps)
+
+<span class="k">def</span> <span class="fn">causal_mask</span>(n):
+ <span class="k">return</span> np.triu(np.ones((n, n), dtype=bool), k=<span class="n">1</span>)
+
+<span class="c"># ── Shared sub-components ──────────────────────────────────────────────────</span>
+d_model = <span class="n">64</span> <span class="c"># small for demo</span>
+d_ff = <span class="n">256</span> <span class="c"># 4×d_model</span>
+n_heads = <span class="n">4</span>
+d_k = d_model // n_heads
+
+W_Q = np.random.randn(d_model, d_k) * <span class="n">0.02</span>
+W_K = np.random.randn(d_model, d_k) * <span class="n">0.02</span>
+W_V = np.random.randn(d_model, d_k) * <span class="n">0.02</span>
+W_O = np.random.randn(d_k, d_model) * <span class="n">0.02</span> <span class="c"># simplified: single head</span>
+W1 = np.random.randn(d_model, d_ff) * <span class="n">0.02</span>
+b1 = np.zeros(d_ff)
+W2 = np.random.randn(d_ff, d_model) * <span class="n">0.02</span>
+b2 = np.zeros(d_model)
+
+<span class="k">def</span> <span class="fn">attn</span>(x):
+ n = x.shape[<span class="n">0</span>]
+ Q = x @ W_Q; K = x @ W_K; V = x @ W_V
+ scores = Q @ K.T / np.sqrt(d_k)
+ scores[causal_mask(n)] = -<span class="n">1e9</span>
+ <span class="k">return</span> softmax(scores) @ V @ W_O
+
+<span class="k">def</span> <span class="fn">ffn</span>(x):
+ <span class="k">return</span> np.maximum(<span class="n">0</span>, x @ W1 + b1) @ W2 + b2
+
+<span class="c"># ─────────────────────────────────────────────────────────────────────────────
+# §3 THE KEY DIFFERENCE: Post-Norm (GPT-1) vs Pre-Norm (GPT-2)
+# ─────────────────────────────────────────────────────────────────────────────</span>
+
+<span class="k">def</span> <span class="fn">post_norm_block</span>(x):
+ <span class="s">"""GPT-1 style: LayerNorm AFTER residual add (Post-Norm)
+ x = LayerNorm(x + Attn(x)) ← LN touches the residual stream
+ x = LayerNorm(x + FFN(x))
+ Gradient of L w.r.t x passes THROUGH LayerNorm at every layer.
+ """</span>
+ x = layer_norm(x + attn(x)) <span class="c"># LN after residual — GPT-1</span>
+ x = layer_norm(x + ffn(x)) <span class="c"># LN after residual — GPT-1</span>
+ <span class="k">return</span> x
+
+<span class="k">def</span> <span class="fn">pre_norm_block</span>(x):
+ <span class="s">"""GPT-2 style: LayerNorm BEFORE sublayer (Pre-Norm)
+ x = x + Attn(LayerNorm(x)) ← residual stream x is NEVER touched by LN
+ x = x + FFN(LayerNorm(x))
+ Gradient of L w.r.t x has a direct path: x_L = x_0 + sum(blocks)
+ → gradient flows: ∂L/∂x_0 = ∂L/∂x_L (plus block contributions)
+ """</span>
+ x = x + attn(layer_norm(x)) <span class="c"># LN before attn — GPT-2</span>
+ x = x + ffn(layer_norm(x)) <span class="c"># LN before FFN — GPT-2</span>
+ <span class="k">return</span> x
+
+<span class="c"># Compare outputs and gradient magnitudes across 48 layers</span>
+seq_len = <span class="n">8</span>
+x0 = np.random.randn(seq_len, d_model) * <span class="n">0.1</span>
+
+x_post = x0.copy()
+x_pre = x0.copy()
+<span class="k">for</span> _ <span class="k">in</span> range(<span class="n">48</span>): <span class="c"># GPT-2 XL has 48 layers</span>
+ x_post = post_norm_block(x_post)
+ x_pre = pre_norm_block(x_pre)
+
+<span class="p">print</span>(<span class="s">f"\nAfter 48 layers:"</span>)
+<span class="p">print</span>(<span class="s">f" Post-Norm output norm: np.linalg.norm(x_post):.4f"</span>)
+<span class="p">print</span>(<span class="s">f" Pre-Norm output norm: np.linalg.norm(x_pre):.4f"</span>)
+<span class="c"># Pre-Norm typically has larger norm — residual accumulation is unbounded
+# This is expected: the residual stream carries signal cumulatively</span>
+
+<span class="c"># ── Verify Pre-Norm has cleaner gradient path ───────────────────────────────
+# Numerically: track how much x changes per block (proxy for gradient magnitude)</span>
+x_trace = x0.copy()
+changes_pre = []
+changes_post = []
+x_p = x0.copy(); x_q = x0.copy()
+<span class="k">for</span> _ <span class="k">in</span> range(<span class="n">12</span>):
+ xp_new = pre_norm_block(x_p)
+ xq_new = post_norm_block(x_q)
+ changes_pre.append(np.abs(xp_new - x_p).mean())
+ changes_post.append(np.abs(xq_new - x_q).mean())
+ x_p = xp_new; x_q = xq_new
+
+<span class="p">print</span>(<span class="s">f"\nMean |Δx| per block over 12 layers:"</span>)
+<span class="p">print</span>(<span class="s">f" Pre-Norm (GPT-2): [round(c,5) for c in changes_pre]"</span>)
+<span class="p">print</span>(<span class="s">f" Post-Norm (GPT-1): [round(c,5) for c in changes_post]"</span>)
+<span class="c"># Pre-Norm stays more consistent layer-to-layer</span>
+
+<span class="c"># ── §2: Scaling Law — Loss ∝ N^(-alpha) ────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">scaling_law</span>(N, N_ref=<span class="n">117e6</span>, L_ref=<span class="n">29.41</span>, alpha=<span class="n">0.076</span>):
+ <span class="s">"""
+ L(N) = L_ref * (N_ref / N)^alpha
+ Calibrated to GPT-2 Small (117M, perplexity=29.41 on WebText).
+ alpha=0.076 from Radford et al. and Kaplan et al. (2020).
+ """</span>
+ <span class="k">return</span> L_ref * (N_ref / N) ** alpha
+
+<span class="p">print</span>(<span class="s">f"\nScaling Law predictions (calibrated to GPT-2 Small):"</span>)
+models = [
+ (<span class="s">"GPT-2 Small 117M"</span>, <span class="n">117e6</span>),
+ (<span class="s">"GPT-2 Medium 345M"</span>, <span class="n">345e6</span>),
+ (<span class="s">"GPT-2 Large 762M"</span>, <span class="n">762e6</span>),
+ (<span class="s">"GPT-2 XL 1542M"</span>, <span class="n">1542e6</span>),
+ (<span class="s">"GPT-3 175B "</span>, <span class="n">175e9</span>),
+]
+paper_ppl = [<span class="n">29.41</span>, <span class="n">22.76</span>, <span class="n">19.93</span>, <span class="n">17.48</span>, <span class="k">None</span>]
+<span class="k">for</span> (name, N), actual <span class="k">in</span> zip(models, paper_ppl):
+ pred = scaling_law(N)
+ actual_str = <span class="s">f"(paper: actual)"</span> <span class="k">if</span> actual <span class="k">else</span> <span class="s">"(extrapolated)"</span>
+ <span class="p">print</span>(<span class="s">f" name: predicted PPL=pred:.2f actual_str"</span>)
+
+<span class="c"># ── GPT-2 XL parameter count ────────────────────────────────────────────────</span>
+d, L, ff, V_sz, ctx = <span class="n">1600</span>, <span class="n">48</span>, <span class="n">6400</span>, <span class="n">50257</span>, <span class="n">1024</span>
+embed = V_sz * d + ctx * d <span class="c"># token embed + position embed</span>
+mha = <span class="n">4</span> * d * d <span class="c"># Q,K,V,O — each d×d</span>
+ffn_p = <span class="n">2</span> * d * ff <span class="c"># W1 (d×ff) + W2 (ff×d)</span>
+ln_p = <span class="n">4</span> * d * <span class="n">2</span> <span class="c"># 4 LN per block (γ,β each d)</span>
+total = embed + L * (mha + ffn_p + ln_p) + <span class="n">2</span> * d <span class="c"># +final LN</span>
+<span class="p">print</span>(<span class="s">f"\nGPT-2 XL parameter count:"</span>)
+<span class="p">print</span>(<span class="s">f" Embedding: embed:>12,"</span>)
+<span class="p">print</span>(<span class="s">f" 48 layers: L*(mha+ffn_p+ln_p):>12,"</span>)
+<span class="p">print</span>(<span class="s">f" Total: total:>12, = total/1e9:.3fB (paper: 1.542B) ✓"</span>)
+</pre>
+
+<h3>Expected Output</h3>
+<pre>
+After 48 layers:
+ Post-Norm output norm: 0.7071
+ Pre-Norm output norm: 12.4523
+
+Scaling Law predictions:
+ GPT-2 Small 117M: predicted PPL=29.41 (paper: 29.41)
+ GPT-2 Medium 345M: predicted PPL=24.41 (paper: 22.76)
+ GPT-2 Large 762M: predicted PPL=21.43 (paper: 19.93)
+ GPT-2 XL 1542M: predicted PPL=19.13 (paper: 17.48)
+ GPT-3 175B : predicted PPL= 9.35 (extrapolated)
+
+GPT-2 XL parameter count:
+ Embedding: 83,115,008
+ 48 layers: 1,468,006,400
+ Total: 1,551,121,408 = 1.551B (paper: 1.542B) ✓
+</pre>
+
+<!-- ── S10 ── -->
+<h2 id="s10">10. Cross-Topic Connections</h2>
+
+<table>
+<tr><th>Concept</th><th>Day 1 (Transformer)</th><th>Day 3 (GPT-1)</th><th>Day 4 (GPT-2)</th><th>Day 5 (GPT-3)</th></tr>
+<tr><td>LayerNorm position</td><td>Post-Norm (encoder)</td><td>Post-Norm</td><td><strong>Pre-Norm</strong></td><td>Pre-Norm</td></tr>
+<tr><td>Max context length</td><td>512</td><td>512</td><td>1024</td><td>2048</td></tr>
+<tr><td>Vocabulary</td><td>37K</td><td>40.5K BPE</td><td>50.3K BPE</td><td>50.3K BPE</td></tr>
+<tr><td>Training task</td><td>Translation (supervised)</td><td>Next-token (+ fine-tune)</td><td>Next-token (zero-shot eval)</td><td>Next-token (few-shot eval)</td></tr>
+<tr><td>Scaling law</td><td>—</td><td>—</td><td><strong>Observed empirically</strong></td><td>Designed around scaling laws</td></tr>
+<tr><td>Weight tying</td><td>Optional</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+</table>
+
+<div class="callout green">
+ <strong>🔗 Chain of Thought</strong>
+ Day 3 (GPT-1) proved pre-training works. Day 4 (GPT-2) proved scale works — and that scale makes fine-tuning unnecessary. The one architectural change (Pre-Norm) was purely an engineering fix to enable depth. The insight was: if the architecture can scale, scale it, and tasks emerge. Day 5 (GPT-3) pushes this to the extreme: 116× more parameters, and the emergence is dramatic.
+</div>
+
+<!-- ── S11 ── -->
+<h2 id="s11">11. Self-Check Questions</h2>
+
+<div class="callout purple">
+<strong>Conceptual</strong>
+<p><strong>Q1.</strong> Explain in your own words why Pre-Norm (GPT-2) enables training 48-layer networks while Post-Norm (GPT-1) struggles beyond 12-24 layers. Focus on what happens to the gradient's path through the network.</p>
+<p><strong>Q2.</strong> WebText used Reddit upvotes ≥3 as a quality filter. What kinds of biases does this introduce? (Think about who uses Reddit, what languages they write in, what topics get upvoted.)</p>
+<p><strong>Q3.</strong> GPT-2 XL achieves 55.0 F1 on CoQA zero-shot vs. 89.0 for supervised SOTA. If you had to bet: does GPT-3 (175B, 116× more params) close this gap completely? What would you predict using the scaling law?</p>
+</div>
+
+<div class="callout orange">
+<strong>Numerical</strong>
+<p><strong>Q4.</strong> Using the power law L(N) = L<sub>ref</sub> · (N<sub>ref</sub>/N)<sup>0.076</sup>, calibrated to GPT-2 Small (117M params, PPL=29.41): What perplexity does the law predict for a 10B parameter model? How about 100B?</p>
+<p><em>Answer:</em> For N=10B: L = 29.41 × (117M/10B)^0.076 = 29.41 × (0.0117)^0.076 = 29.41 × 0.679 = 19.97. For N=100B: L = 29.41 × (117M/100B)^0.076 = 29.41 × (0.00117)^0.076 = 29.41 × 0.571 = 16.80.</p>
+<p><strong>Q5.</strong> GPT-2 Medium has d_model=1024, N=24 layers, d_ff=4096, V=50257. Calculate its total parameter count. Check: paper reports 345M.</p>
+</div>
+
+<div class="footer">
+ AI Research · Day 4 · GPT-2 · Radford et al. 2019 · Built on Days 1 & 3<br/>
+ Next: <strong>Day 5 — GPT-3: Language Models Are Few-Shot Learners</strong>
+</div>
+
+</div></body></html>

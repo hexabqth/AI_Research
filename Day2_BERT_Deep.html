@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Day 2 — BERT | Deep Study Guide</title>
+<style>
+:root{--navy:#1E293B;--blue:#2563EB;--lblue:#DBEAFE;--dblue:#1D4ED8;--orange:#EA580C;--lorange:#FFF7ED;--green:#059669;--lgreen:#ECFDF5;--purple:#7C3AED;--lpurple:#F5F3FF;--teal:#0D9488;--lteal:#F0FDFA;--slate:#64748B;--gray:#E2E8F0;--lgray:#F8FAFC;--code-bg:#0F172A;--code-fg:#E2E8F0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Georgia",serif;background:#fff;color:var(--navy);line-height:1.7;font-size:16px;}
+.page{max-width:900px;margin:0 auto;padding:40px 32px 80px;}
+.kicker{font-family:monospace;font-size:12px;color:var(--slate);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;}
+h1.title{font-size:2.4rem;line-height:1.2;color:var(--navy);margin-bottom:10px;}
+.meta{font-size:14px;color:var(--slate);margin-bottom:6px;}
+.doi a{color:var(--blue);font-size:14px;}
+.divider{border:none;border-top:3px solid var(--navy);margin:24px 0;}
+.toc{background:var(--lgray);border-left:4px solid var(--blue);padding:20px 24px;margin:24px 0;border-radius:6px;}
+.toc h3{font-size:15px;color:var(--navy);margin-bottom:12px;font-family:sans-serif;}
+.toc ol{margin-left:20px;}.toc li{margin:4px 0;}.toc a{color:var(--blue);text-decoration:none;font-family:sans-serif;font-size:14px;}
+h2{font-size:1.6rem;color:var(--navy);margin:48px 0 14px;padding-top:20px;border-top:2px solid var(--gray);}
+h3{font-size:1.15rem;color:var(--dblue);margin:28px 0 10px;font-family:sans-serif;}
+h4{font-size:1rem;color:var(--navy);margin:20px 0 8px;font-family:sans-serif;font-weight:700;}
+p{margin-bottom:14px;}
+.callout{padding:16px 20px;border-radius:8px;margin:20px 0;border-left:5px solid;}
+.callout.blue{background:var(--lblue);border-color:var(--blue);}
+.callout.orange{background:var(--lorange);border-color:var(--orange);}
+.callout.green{background:var(--lgreen);border-color:var(--green);}
+.callout.purple{background:var(--lpurple);border-color:var(--purple);}
+.callout.teal{background:var(--lteal);border-color:var(--teal);}
+.callout strong{display:block;margin-bottom:6px;font-family:sans-serif;font-size:13px;letter-spacing:.05em;text-transform:uppercase;}
+.eq{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:14px 20px;margin:16px 0;font-family:monospace;font-size:15px;color:var(--navy);overflow-x:auto;}
+.eq-note{font-family:sans-serif;font-size:12px;color:var(--slate);text-align:right;margin-top:4px;}
+pre{background:var(--code-bg);color:var(--code-fg);padding:20px 24px;border-radius:8px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:16px 0;}
+pre .c{color:#94A3B8;}pre .k{color:#93C5FD;}pre .s{color:#86EFAC;}pre .p{color:#FCD34D;}pre .n{color:#F9A8D4;}pre .fn{color:#67E8F9;}
+code{background:#F1F5F9;padding:2px 6px;border-radius:4px;font-size:14px;font-family:monospace;}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;font-family:sans-serif;}
+th{background:var(--navy);color:#fff;padding:10px 14px;text-align:left;}
+td{padding:9px 14px;border-bottom:1px solid var(--gray);}
+tr:nth-child(even){background:var(--lgray);}
+.step{display:flex;gap:16px;margin:12px 0;align-items:flex-start;}
+.step-num{min-width:28px;height:28px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-weight:700;font-size:13px;flex-shrink:0;margin-top:3px;}
+.step-body{flex:1;}
+.paper-quote{background:#FAFAF9;border-left:4px solid var(--orange);padding:14px 18px;margin:20px 0;font-style:italic;font-size:15px;color:#374151;}
+.paper-quote cite{display:block;margin-top:8px;font-style:normal;font-size:12px;color:var(--slate);font-family:sans-serif;}
+.thread{background:var(--lblue);border:1px solid #93C5FD;padding:12px 18px;border-radius:6px;font-family:sans-serif;font-size:14px;margin:16px 0;}
+.thread span.active{font-weight:700;background:var(--blue);color:#fff;padding:2px 8px;border-radius:4px;}
+.diff-box{font-family:monospace;font-size:13px;line-height:1.6;padding:16px 20px;background:#0F172A;border-radius:8px;margin:16px 0;overflow-x:auto;}
+.diff-box .add{color:#86EFAC;}.diff-box .rem{color:#FCA5A5;}.diff-box .ctx{color:#94A3B8;}
+.footer{margin-top:60px;padding-top:20px;border-top:2px solid var(--gray);font-family:sans-serif;font-size:13px;color:var(--slate);text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="kicker">AI Research · Day 2 · Deep Study Guide · 2026-06-28</div>
+<h1 class="title">BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</h1>
+<div class="meta">Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova — Google AI Language, October 2018</div>
+<div class="doi"><a href="https://arxiv.org/abs/1810.04805">arxiv.org/abs/1810.04805</a> · NAACL 2019 Best Paper</div>
+<hr class="divider"/>
+
+<div class="thread">
+  Curriculum: Day 1 (Transformer) → <span class="active">Day 2 (BERT)</span> → Day 3 (GPT-1) → Day 4 (GPT-2) → Day 5 (GPT-3)
+  <br/>BERT = Transformer encoder only (Day 1, left half). It drops the decoder and causal mask entirely. Instead of predicting the next token, it predicts <em>masked</em> tokens using context from both sides — left AND right. This bidirectionality is BERT's core contribution. Architecture is identical to Day 1's encoder block: same attention formula, same LayerNorm, same FFN.
+</div>
+
+<div class="toc">
+  <h3>Contents</h3>
+  <ol>
+    <li><a href="#s0">Prerequisite Concepts (Start Here)</a></li>
+    <li><a href="#s1">The Problem BERT Solves</a></li>
+    <li><a href="#s2">The 5 Ws</a></li>
+    <li><a href="#s3">Bidirectionality — Why It Matters</a></li>
+    <li><a href="#s4">Architecture: BERT-Base and BERT-Large</a></li>
+    <li><a href="#s5">Input Representation — Three Embeddings</a></li>
+    <li><a href="#s6">Pre-Training Tasks</a></li>
+    <li><a href="#s7">Fine-Tuning — One Architecture, Every Task</a></li>
+    <li><a href="#s8">Training Details</a></li>
+    <li><a href="#s9">Paper Results — Real Numbers</a></li>
+    <li><a href="#s10">Ablation Studies</a></li>
+    <li><a href="#s11">Code from Scratch — Building on Day 1</a></li>
+    <li><a href="#s12">Cross-Topic Connections</a></li>
+    <li><a href="#s13">Self-Check Questions</a></li>
+  </ol>
+</div>
+
+<!-- ── S0 ── -->
+<h2 id="s0">0. Prerequisite Concepts</h2>
+<p>Every term used in this guide is defined briefly here before it appears in context. If a term is already familiar, skip it — this section is a reference, not required reading in order.</p>
+
+<h3>Foundational Building Blocks</h3>
+
+<p><strong>Gradient Descent.</strong> The algorithm used to train all neural networks. The model makes a prediction, measures how wrong it was (the loss), then nudges every weight in the direction that reduces the loss. This nudge is the <em>gradient</em> — a vector pointing "uphill" — and the model moves a small step <em>downhill</em>. Repeat millions of times until the loss stops falling.</p>
+
+<p><strong>Backpropagation.</strong> The algorithm that computes gradients efficiently. It applies the chain rule of calculus, working backwards from the loss through every layer to find each weight's contribution to the error. Without backprop, computing gradients in a 110M-parameter model would be computationally impossible.</p>
+
+<p><strong>Sigmoid function.</strong> A function that squashes any real number into the range (0, 1): sigmoid(x) = 1 / (1 + e<sup>−x</sup>). Used in gates and binary classifiers where the output must represent a probability. Output near 1 means "fully on"; near 0 means "fully off".</p>
+
+<p><strong>Tanh (hyperbolic tangent).</strong> Similar to sigmoid but squashes to (−1, +1) instead of (0, 1). Used in RNNs and LSTMs as an activation function to keep hidden state values bounded. The zero-centred range (−1 to +1) trains faster than sigmoid's (0 to +1) because gradients are more balanced.</p>
+
+<p><strong>Softmax.</strong> Converts a vector of raw scores (logits) into a probability distribution that sums to 1. Used as the final layer in classifiers: softmax([2.0, 1.0, 0.1]) → [0.66, 0.24, 0.10]. The largest score gets the highest probability, but all scores contribute.</p>
+
+<p><strong>Cross-Entropy Loss.</strong> The standard loss function for classification. Measures how surprised the model is by the correct answer: loss = −log(predicted probability of correct class). If the model says "90% chance this is positive" and it is positive, loss = −log(0.9) = 0.10 (low). If it says "10% chance" but it is positive, loss = −log(0.1) = 2.30 (high). Training minimises this.</p>
+
+<p><strong>Embedding.</strong> A dense vector representation of a discrete item (word, token, position). The word "cat" is assigned a vector of 768 floating-point numbers. Similar words get similar vectors. An embedding matrix of size V × d maps each of V vocabulary items to a d-dimensional vector. All embeddings are learned during training.</p>
+
+<p><strong>Dropout.</strong> A regularisation trick: during training, randomly zero out 10% of activations at each layer (BERT uses p=0.1). This stops the network from relying too heavily on any single neuron and prevents overfitting — especially important when fine-tuning a 110M-param model on only a few thousand task examples. Dropout is turned off at inference time.</p>
+
+<h3>Sequence Models (Pre-Transformer Era)</h3>
+
+<p><strong>RNN (Recurrent Neural Network).</strong> A neural network designed for sequences. It processes one token at a time, left to right. At each step it takes the current input x<sub>t</sub> and a "hidden state" h<sub>t−1</sub> (a summary of everything seen so far), and produces a new hidden state h<sub>t</sub>. To classify a 10-word sentence, the RNN reads all 10 words, updating h at each step, and uses h<sub>10</sub> as the sentence representation.</p>
+
+<p><strong>Vanishing Gradient Problem.</strong> The fatal flaw of plain RNNs. To learn that word 1 matters for predicting word 50, the gradient must travel backwards through 49 steps — multiplied by the same weight matrix each time. If those weights are slightly less than 1 (e.g. 0.9), the gradient shrinks as 0.9<sup>49</sup> ≈ 0.005 — effectively zero. The model cannot learn long-range dependencies. Example: "The trophy didn't fit in the suitcase because it was too big" — RNNs cannot reliably resolve that "it" refers to "trophy" because the dependency spans 7 words.</p>
+
+<p><strong>LSTM (Long Short-Term Memory).</strong> An improved RNN (Hochreiter & Schmidhuber, 1997) that solves the vanishing gradient problem. It adds a second state called the <em>cell state</em> (c<sub>t</sub>) — a "memory lane" updated by addition rather than multiplication, so gradients can flow through it without shrinking. Three learnable <em>gates</em> (forget, input, output) control what gets written to, read from, and erased from c<sub>t</sub>. An LSTM can remember information across hundreds of tokens. Limitation: still sequential — token t+1 cannot be computed until token t is done, which prevents parallelism.</p>
+
+<p><strong>BiLSTM (Bidirectional LSTM).</strong> Runs two LSTMs on the same sequence: one left-to-right (→), one right-to-left (←). The representation for token t is the concatenation of both directions' hidden states: [→h<sub>t</sub> ; ←h<sub>t</sub>]. This lets token t "see" both past and future context. However, the two LSTMs are trained separately and never interact during training — this is called <em>shallow</em> bidirectionality, and it is weaker than BERT's deep joint bidirectionality.</p>
+
+<h3>Pre-BERT Transfer Learning Models</h3>
+
+<p><strong>Word2Vec / GloVe.</strong> Early word embedding methods (2013–2014). Assign a single fixed vector to each word, regardless of context — "bank" always gets the same vector whether it means a river bank or a financial institution. Trained on co-occurrence statistics. Used as frozen input features to downstream models. BERT's contextual embeddings replaced these.</p>
+
+<p><strong>ELMo (Embeddings from Language Models, 2018).</strong> The first major breakthrough in contextual embeddings. A 2-layer BiLSTM trained to predict the next word (forward) and previous word (backward) on a large corpus. Produces context-sensitive vectors — "bank" gets different vectors in different sentences. Used as <em>frozen features</em> fed into task-specific models. BERT outperformed ELMo because BERT's bidirectionality is deep and jointly trained, while ELMo's two directions are independent.</p>
+
+<p><strong>ULMFiT (Universal Language Model Fine-Tuning, 2018).</strong> Pre-trained an LSTM language model on Wikipedia, then fine-tuned (updated all weights) on downstream tasks. Pioneered the "pre-train then fine-tune" paradigm that BERT also uses. Key difference from BERT: it used an LSTM (not Transformer) and a left-to-right language model objective (not MLM).</p>
+
+<p><strong>Feature-based transfer learning.</strong> A strategy where the pre-trained model's weights are <em>frozen</em> and only a small task-specific model on top is trained. The pre-trained model acts as a fixed feature extractor. Faster and cheaper than fine-tuning but typically less accurate. ELMo is the main example in BERT's paper.</p>
+
+<p><strong>Fine-tuning.</strong> A strategy where the <em>entire</em> pre-trained model is updated (with a small learning rate) on task data, alongside training the task-specific output head. All of the model's knowledge adapts to the target task. BERT, GPT-1, and ULMFiT all use this. BERT requires only 3–10 epochs of fine-tuning to reach state-of-the-art on most tasks.</p>
+
+<h3>NLP Tasks in This Paper</h3>
+
+<p><strong>Sentiment Analysis (SST-2).</strong> Classify a sentence as positive or negative. "The film is a masterpiece." → Positive. SST-2 (Stanford Sentiment Treebank, binary version) has 67K training examples from movie reviews.</p>
+
+<p><strong>NLI — Natural Language Inference (MNLI, QNLI).</strong> Given two sentences (premise and hypothesis), predict: <em>entailment</em> (premise implies hypothesis), <em>contradiction</em>, or <em>neutral</em>. Example: Premise: "A man plays guitar." / Hypothesis: "A person makes music." → Entailment. MNLI is multi-genre (news, phone, travel, etc.), 393K pairs.</p>
+
+<p><strong>Paraphrase Detection (QQP, MRPC).</strong> Are two sentences semantically equivalent? QQP = Quora Question Pairs (400K pairs). MRPC = Microsoft Research Paraphrase Corpus (3.7K pairs). Binary classification: duplicate / not duplicate.</p>
+
+<p><strong>Grammatical Acceptability (CoLA).</strong> Is this English sentence grammatically well-formed? "The child seems sleeping." → Not acceptable. Evaluated with Matthews Correlation Coefficient (MCC) rather than accuracy because the dataset is class-imbalanced.</p>
+
+<p><strong>Semantic Similarity (STS-B).</strong> Rate how similar two sentences are, on a scale of 0–5. Evaluated with Pearson/Spearman correlation. "A cat sat on a mat." / "A feline rested on a rug." → 4.2 (very similar).</p>
+
+<p><strong>Extractive Question Answering (SQuAD).</strong> Given a passage and a question, find the exact text span in the passage that answers it. The model does not generate an answer — it predicts a start token index and an end token index within the passage. SQuAD 1.1: all questions are answerable from the passage. SQuAD 2.0: adds ~50K unanswerable questions — the model must also predict "no answer possible".</p>
+
+<p><strong>Named Entity Recognition (NER, CoNLL-2003).</strong> Label each token in a sentence with its entity type: Person (PER), Organisation (ORG), Location (LOC), or Other (O). "Barack Obama [PER] visited Google [ORG] in Mountain View [LOC]." Evaluated with per-entity F1 score (harmonic mean of precision and recall).</p>
+
+<p><strong>GLUE Benchmark.</strong> General Language Understanding Evaluation — a collection of 9 NLP tasks (SST-2, MNLI, QNLI, QQP, STS-B, MRPC, CoLA, RTE, WNLI) with a single leaderboard score (average across tasks). Designed to measure general language understanding rather than narrow task performance. BERT broke the previous GLUE record by 4.5 points.</p>
+
+<h3>Sequence Labelling Tools</h3>
+
+<p><strong>CRF (Conditional Random Field).</strong> A model that labels sequences while respecting <em>dependencies between adjacent labels</em>. Used on top of BiLSTMs for NER before BERT. Without a CRF, an NER model might predict invalid label sequences like "B-Person B-Person" (two entity beginnings in a row). The CRF learns which transitions are valid (e.g. B-Person is usually followed by I-Person or O, never B-Org) and uses the Viterbi algorithm to find the globally best label sequence. BERT fine-tuning implicitly learns these constraints through attention, making a separate CRF unnecessary.</p>
+
+<p><strong>IOB Tagging (for NER).</strong> A labelling scheme for entities: B-TYPE marks the Beginning of an entity, I-TYPE marks the Inside (continuation), O marks tokens Outside any entity. "New York City" → B-LOC, I-LOC, I-LOC. This scheme converts span detection into a per-token classification task.</p>
+
+<h3>Optimisation and Training</h3>
+
+<p><strong>Adam Optimiser.</strong> The standard optimiser for training large neural networks (Kingma & Ba, 2015). Unlike vanilla gradient descent (which uses the same learning rate for every weight), Adam tracks each weight's gradient history and adapts its individual learning rate: weights that see large gradients get smaller updates; weights that rarely update get larger ones. This makes Adam converge faster and more stably than plain SGD on language models. BERT uses lr=1e-4, β₁=0.9, β₂=0.999.</p>
+
+<p><strong>Learning Rate (lr).</strong> Controls the size of each gradient descent step. Too large: the model overshoots the minimum and diverges. Too small: training takes forever. Typical values: 1e-4 for pre-training, 2e-5 to 5e-5 for fine-tuning (smaller because the weights are already good and we don't want to destroy what was learned).</p>
+
+<p><strong>Learning Rate Warmup.</strong> Instead of starting at the full learning rate, warmup starts at lr=0 and linearly increases to the target lr over the first N steps (BERT uses 10,000 steps). Reason: at step 0 the model weights are random, so early gradients are noisy — a large learning rate would make destructively large updates. Warmup lets the model stabilise first, then learns at full speed.</p>
+
+<p><strong>Linear Decay.</strong> After warmup, BERT linearly decreases the learning rate back to 0 over the remaining training steps. Reason: towards the end of training the model is near a good solution — smaller steps prevent overshooting the optimum.</p>
+
+<p><strong>Batch Size.</strong> The number of examples processed together in one gradient update. Larger batches give more accurate gradient estimates but require more GPU/TPU memory. BERT uses 256 sequences per batch × 512 tokens = 131,072 tokens per step. Very large batch sizes (used with distributed training) often require higher learning rates to compensate.</p>
+
+<p><strong>Epoch.</strong> One full pass through the training dataset. BERT pre-trains for approximately 40 epochs over its 3.3B-word corpus (1M steps with 131K tokens/step ÷ 3.3B tokens ≈ 40 passes). Fine-tuning typically uses only 3–10 epochs on much smaller task datasets.</p>
+
+<h3>Tokenisation</h3>
+
+<p><strong>Tokenisation.</strong> The process of splitting raw text into discrete units (tokens) that the model processes. Naïve approach: split on spaces → words. Problem: "unaffordable" may never appear in training data as a whole word. Solution: split into subwords.</p>
+
+<p><strong>WordPiece (BERT's tokeniser).</strong> A subword tokenisation algorithm that builds a vocabulary of ~30,000 units. Common words stay whole ("the", "is", "cat"). Rare words are split into known pieces ("unaffordable" → "un", "##afford", "##able"). The ## prefix marks a continuation piece. This guarantees every word in any text can be tokenised — nothing is unknown.</p>
+
+<p><strong>BPE (Byte Pair Encoding, GPT's tokeniser).</strong> Another subword scheme. Similar goal to WordPiece but uses a different learning criterion: merge the most-frequent adjacent pair of symbols, not the pair that maximises language model likelihood. GPT uses BPE with 50,257 tokens; BERT uses WordPiece with 30,522 tokens.</p>
+
+<h3>Evaluation Metrics</h3>
+
+<p><strong>Accuracy.</strong> Fraction of examples predicted correctly. Simple but misleading when classes are imbalanced — a model that always predicts "not spam" on a 99% ham dataset has 99% accuracy but is useless.</p>
+
+<p><strong>F1 Score.</strong> Harmonic mean of Precision and Recall. Precision = of all predicted positives, how many are correct? Recall = of all actual positives, how many did the model find? F1 = 2 × (Precision × Recall) / (Precision + Recall). Better than accuracy for imbalanced tasks like NER.</p>
+
+<p><strong>Matthews Correlation Coefficient (MCC).</strong> A metric for binary classification that accounts for class imbalance by considering all four cells of the confusion matrix (true positives, true negatives, false positives, false negatives). Used for CoLA. Ranges from −1 (perfectly wrong) to +1 (perfectly correct), with 0 = random guessing.</p>
+
+<p><strong>Exact Match (EM).</strong> For SQuAD: the predicted answer span must match the gold answer character-for-character. Very strict — "New York" vs "New York City" = 0 points even if partially correct.</p>
+
+<p><strong>F1 (SQuAD).</strong> Token-level overlap between predicted and gold answer spans. "New York" vs "New York City" = 2/2.5 = 0.8 F1. More lenient than EM and the main metric used to compare SQuAD models.</p>
+
+<!-- ── S1 ── -->
+<h2 id="s1">1. The Problem BERT Solves</h2>
+
+<h3>What was wrong before BERT?</h3>
+<p>Before BERT, the dominant approach for NLP was <strong>feature-based transfer learning</strong>: train a language model (LSTM or Transformer) left-to-right on a large corpus to get word embeddings (ELMo, ULMFiT), then feed those embeddings as frozen features into a task-specific model. Two problems:</p>
+
+<table>
+<tr><th>Problem</th><th>Specific Issue</th><th>Example</th></tr>
+<tr><td><strong>Unidirectional context</strong></td><td>LSTMs and left-to-right Transformers see only past tokens when encoding a word. The word "bank" in "I went to the bank to fish" cannot use "fish" — which comes after — to resolve the ambiguity.</td><td>ELMo concatenated two separately-trained LSTMs (→ and ←). Each direction never saw the other during training. That's not true bidirectionality.</td></tr>
+<tr><td><strong>Shallow task adaptation</strong></td><td>Task-specific architectures added on top of frozen embeddings (linear layers, CRFs, attention poolers). Each task required careful architecture engineering.</td><td>Named Entity Recognition needed a CRF. QA needed a pointer network. Sentiment needed pooling. Every task was different.</td></tr>
+</table>
+
+<div class="callout blue">
+  <strong>🎯 BERT's claim</strong>
+  A single Transformer encoder, pre-trained with a bidirectional objective, can be fine-tuned with <em>one additional output layer</em> for any NLP task — classification, sequence labeling, question answering — and achieve state-of-the-art on all of them. No task-specific architecture needed.
+</div>
+
+<h3>Why can't you just train a Transformer left-to-right bidirectionally?</h3>
+<p>If you train a standard language model (predict next token) but allow each token to attend to future tokens, the task becomes trivial: the model can "cheat" by directly copying the answer from the right context. For example, predicting token 5 while attending to tokens 1–10 gives you the answer at position 6 for free. The model learns nothing useful. BERT solves this with Masked Language Modeling — described in Section 6.</p>
+
+<!-- ── S2 ── -->
+<h2 id="s2">2. The 5 Ws</h2>
+
+<table>
+<tr><th>W</th><th>Answer</th><th>Why It Matters</th></tr>
+<tr><td><strong>Who</strong></td><td>Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova at Google AI Language.</td><td>Devlin led the project. Chang led tokenization. This team also released the original codebase in TensorFlow. Hugging Face later re-implemented it in PyTorch, which became the dominant form.</td></tr>
+<tr><td><strong>What</strong></td><td>A deep bidirectional Transformer encoder pre-trained on BookCorpus + English Wikipedia with two objectives: Masked Language Model (MLM) and Next Sentence Prediction (NSP).</td><td>First model to use deep bidirectional self-attention at scale for pre-training. Prior work (ELMo) was bidirectional but shallow (separate L→R and R→L LSTMs, not jointly trained).</td></tr>
+<tr><td><strong>When</strong></td><td>October 2018 (arXiv). Presented at NAACL 2019.</td><td>GPT-1 was released June 2018, four months earlier. BERT directly responded to GPT-1's unidirectional limitation. The GPT vs BERT debate (decoder vs encoder) defined NLP research for the next 3 years.</td></tr>
+<tr><td><strong>Where</strong></td><td>Google AI Language. Training hardware: 64 TPU v3 chips for BERT-Large (4 days), 16 TPU chips for BERT-Base (4 days).</td><td>TPU availability at Google was the key resource advantage. Training BERT-Large on consumer GPUs in 2018 would have taken ~weeks.</td></tr>
+<tr><td><strong>Why</strong></td><td>To prove that bidirectional pre-training is strictly better than unidirectional pre-training for understanding tasks (reading comprehension, NLI, NER, etc.).</td><td>BERT's success shifted the field: almost every production NLP system (search ranking, entity extraction, dialog) switched to BERT-style encoders within 12 months. Google Search switched to BERT in October 2019.</td></tr>
+</table>
+
+<!-- ── S3 ── -->
+<h2 id="s3">3. Bidirectionality — Why It Matters</h2>
+
+<h3>The Cloze Task Analogy</h3>
+<p>A cloze test is a reading comprehension exercise where some words are blanked out and the reader fills them in. Humans use context from both directions:</p>
+
+<div class="eq">
+  "The [MASK] barked loudly at the mailman."
+
+  Left context:  "The"                  → animal?
+  Right context: "barked loudly at"     → dog
+  Combined:      "The dog barked ..."   → confident
+
+  Without right context ("The [MASK]"), "man", "cat", "dog", "child" are all plausible.
+  With right context ("barked"), confidence in "dog" jumps to near-certain.
+</div>
+
+<p>BERT's pre-training forces exactly this kind of reasoning — the model must use the full sentence context to reconstruct masked words.</p>
+
+<h3>ELMo vs BERT Bidirectionality (Critical Distinction)</h3>
+
+<table>
+<tr><th>Model</th><th>Architecture</th><th>Bidirectional?</th><th>Training</th></tr>
+<tr><td>ELMo</td><td>Two separate BiLSTMs</td><td>Shallow: left→right LSTM + right→left LSTM, outputs concatenated. Each direction trained independently.</td><td>LM objective on each direction separately. Representations combined post-hoc.</td></tr>
+<tr><td>GPT-1</td><td>Transformer decoder</td><td>No. Causal (left-to-right) mask. Token i can only attend to tokens 1..i.</td><td>Next-token prediction. Autoregressive.</td></tr>
+<tr><td><strong>BERT</strong></td><td>Transformer encoder</td><td><strong>Deep and joint.</strong> Every token attends to every other token in every layer. Left and right context fused at every layer simultaneously.</td><td>MLM: jointly trained to predict masked tokens using full context.</td></tr>
+</table>
+
+<div class="callout orange">
+  <strong>⚠️ Why ELMo's bidirectionality is "shallow"</strong>
+  ELMo's L→R LSTM sees tokens 1, 2, 3, 4 and produces a representation for token 4 that only used tokens 1–3. The R→L LSTM sees 4, 3, 2, 1 and produces another representation for token 4 using tokens 5–N. These two representations are concatenated at the end, but they were never computed jointly — the L→R LSTM never knew what the R→L LSTM was seeing. In BERT's attention, layer 1 produces a representation for token 4 that already incorporates tokens 1–3 AND 5–N simultaneously. This propagates into layer 2, which then has fully bidirectional context to build on.
+</div>
+
+<!-- ── S4 ── -->
+<h2 id="s4">4. Architecture: BERT-Base and BERT-Large</h2>
+
+<p>BERT's architecture is the <strong>Transformer encoder</strong> from Day 1 — but with NO decoder, NO cross-attention, and NO causal mask. Just stacked encoder blocks.</p>
+
+<table>
+<tr><th>Hyperparameter</th><th>BERT-Base</th><th>BERT-Large</th><th>GPT-1 (Day 3, for comparison)</th></tr>
+<tr><td>Encoder layers (L)</td><td>12</td><td>24</td><td>12 (decoder)</td></tr>
+<tr><td>d_model (H)</td><td>768</td><td>1024</td><td>768</td></tr>
+<tr><td>FFN hidden size</td><td>3072</td><td>4096</td><td>3072</td></tr>
+<tr><td>Attention heads (A)</td><td>12</td><td>16</td><td>12</td></tr>
+<tr><td>d_head (H/A)</td><td>64</td><td>64</td><td>64</td></tr>
+<tr><td>Parameters</td><td>110M</td><td>340M</td><td>117M</td></tr>
+<tr><td>Context length</td><td>512</td><td>512</td><td>512</td></tr>
+<tr><td>Direction</td><td>Bidirectional</td><td>Bidirectional</td><td>Left-to-right only</td></tr>
+</table>
+
+<h3>BERT-Base Parameter Count (Derivation)</h3>
+
+<div class="eq">
+  Vocab embedding:  30,522 × 768  =  23.4M
+  Pos  embedding:     512 × 768  =   0.4M
+  Seg  embedding:       2 × 768  =   0.001M  (sentence A or B)
+
+  Per encoder layer:
+    MHA (Q,K,V,O):  4 × 768²  =  2.36M
+    FFN (W1,W2):    2 × 768 × 3072  =  4.72M
+    LayerNorm (×2): 2 × 2 × 768  =  0.003M
+    ─────────────────────────────────
+    Per layer total:  ≈ 7.09M
+
+  12 layers:  12 × 7.09M  =  85.1M
+
+  Pooler (CLS → 768):  768 × 768  =  0.6M
+  ─────────────────────────────────
+  Total:  23.4 + 0.4 + 85.1 + 0.6  ≈  110M  ✓
+</div>
+
+<!-- ── S5 ── -->
+<h2 id="s5">5. Input Representation — Three Embeddings</h2>
+
+<p>Every input token embedding is the <strong>sum</strong> of three separate learned embeddings:</p>
+
+<div class="eq">
+  Input(i) = TokenEmb(token_i) + PositionEmb(i) + SegmentEmb(seg_i)
+
+  TokenEmb:    30,522 × 768  — WordPiece vocabulary
+  PositionEmb:    512 × 768  — learned (not sinusoidal like Day 1)
+  SegmentEmb:       2 × 768  — 0 for sentence A, 1 for sentence B
+</div>
+
+<h3>Special Tokens</h3>
+
+<table>
+<tr><th>Token</th><th>Position</th><th>Purpose</th></tr>
+<tr><td><code>[CLS]</code></td><td>Always first (position 0)</td><td>Classification token. After all 12/24 encoder layers, the hidden state at position 0 is used as the aggregate sequence representation for classification tasks (sentiment, NLI, NSP). It attends to all other tokens in every layer and accumulates global context.</td></tr>
+<tr><td><code>[SEP]</code></td><td>End of each sentence</td><td>Separator token. Marks where sentence A ends and sentence B begins. Required whenever two sentences are packed into one input (NSP, QA).</td></tr>
+<tr><td><code>[MASK]</code></td><td>Replaces selected tokens during pre-training</td><td>The token the model must predict during MLM. Never appears in fine-tuning — this creates a pre-train/fine-tune mismatch (discussed below).</td></tr>
+<tr><td><code>[PAD]</code></td><td>Trailing positions</td><td>Padding to fixed sequence length. Attention mask set to 0 for pad positions so they don't affect other tokens.</td></tr>
+</table>
+
+<h3>Full Input Example</h3>
+<div class="eq">
+  Task: Classify sentiment of "I love this movie"
+
+  Tokens:  [CLS] I love this movie [SEP]
+  Token IDs: 101  146 2293 1142 3185  102
+  Positions:   0    1    2    3    4    5
+  Segments:    0    0    0    0    0    0  (all sentence A)
+
+  Embeddings added element-wise → 6 × 768 input matrix → 12 encoder layers
+  → CLS hidden state [768-dim] → linear classifier → positive/negative
+</div>
+
+<h3>WordPiece Tokenization</h3>
+<p>BERT uses WordPiece, not BPE (GPT uses BPE). Both are subword tokenization schemes, but the learning algorithm differs:</p>
+<table>
+<tr><th>Scheme</th><th>Merge criterion</th><th>Vocabulary</th></tr>
+<tr><td>BPE (GPT)</td><td>Merge the most frequent pair of symbols.</td><td>50,257 tokens</td></tr>
+<tr><td>WordPiece (BERT)</td><td>Merge the pair that maximises likelihood of the training data under the resulting model (language model score, not raw frequency).</td><td>30,522 tokens</td></tr>
+</table>
+<p>Example: "unaffordable" → ["un", "##afford", "##able"]. The `##` prefix marks a continuation subword (not a word start). This allows BERT to handle any word by splitting it into known subwords.</p>
+
+<!-- ── S6 ── -->
+<h2 id="s6">6. Pre-Training Tasks</h2>
+
+<h3>Task 1: Masked Language Model (MLM)</h3>
+
+<div class="paper-quote">
+  "In order to train a deep bidirectional representation, we simply mask some percentage of the input tokens at random, and then predict those masked tokens."
+  <cite>— Devlin et al., 2018, §3.1</cite>
+</div>
+
+<h4>The MLM Procedure (per training example)</h4>
+
+<div class="step"><div class="step-num">1</div><div class="step-body">
+<p>Select 15% of WordPiece tokens randomly from the input sequence.</p>
+</div></div>
+
+<div class="step"><div class="step-num">2</div><div class="step-body">
+<p>For each selected token, apply one of three transformations at random:</p>
+<table>
+<tr><th>Action</th><th>Probability</th><th>Rationale</th></tr>
+<tr><td>Replace with <code>[MASK]</code></td><td>80%</td><td>Forces the model to predict the original token from context.</td></tr>
+<tr><td>Replace with a random token</td><td>10%</td><td>Forces the model to keep a distributional representation for all tokens, not just [MASK] positions. The model never knows if the token is wrong.</td></tr>
+<tr><td>Keep original token unchanged</td><td>10%</td><td>Biases the representation toward the actual token at that position, giving the model something to "copy" when needed.</td></tr>
+</table>
+</div></div>
+
+<div class="step"><div class="step-num">3</div><div class="step-body">
+<p>The loss is computed ONLY on the 15% selected positions. The other 85% of tokens have no gradient contribution. This makes MLM ~7× less sample-efficient than a standard LM per token, but convergence is fine because it's compensated by larger batches.</p>
+</div></div>
+
+<h4>Why the 80/10/10 Split?</h4>
+<div class="callout blue">
+  <strong>🔑 The Pre-Train / Fine-Tune Mismatch Problem</strong>
+  During fine-tuning, <code>[MASK]</code> never appears in the input — it only exists during pre-training. If the model only ever saw <code>[MASK]</code> tokens at masked positions, it would learn representations that are highly <code>[MASK]</code>-specific: "if I see [MASK], attend everywhere and predict; if I see a real token, relax." The 10% random token substitution and 10% keep-original force the model to maintain useful representations for ALL tokens, not just [MASK], because it can never be certain whether any given token is the original or a replacement.
+</div>
+
+<h3>Task 2: Next Sentence Prediction (NSP)</h3>
+
+<p>Many tasks require understanding relationships between sentences — QA (question ↔ passage), NLI (premise ↔ hypothesis), coreference. MLM alone doesn't train sentence-level understanding because it operates token-by-token. NSP pre-trains pairwise sentence understanding.</p>
+
+<h4>NSP Procedure</h4>
+
+<div class="eq">
+  Input format: [CLS] Sentence A [SEP] Sentence B [SEP]
+
+  50% of time:  Sentence B = actual next sentence in corpus  → label: IsNext
+  50% of time:  Sentence B = random sentence from corpus     → label: NotNext
+
+  After 12/24 layers: CLS hidden state → linear(768→2) → binary cross-entropy loss
+</div>
+
+<div class="callout orange">
+  <strong>⚠️ NSP Later Found to Be Harmful</strong>
+  RoBERTa (Liu et al. 2019) ablated NSP and found that REMOVING it consistently improved downstream performance. Hypothesis: NSP is too easy (random sentences are trivially distinguishable from coherent continuations), so it wastes capacity on a trivial signal. Later BERT variants (RoBERTa, ALBERT) either removed NSP or replaced it with Sentence Order Prediction (SOP), which is harder: given two consecutive sentences in reversed order, predict which is first.
+</div>
+
+<!-- ── S7 ── -->
+<h2 id="s7">7. Fine-Tuning — One Architecture, Every Task</h2>
+
+<p>BERT's key claim is that the same model handles every task by adding only a minimal output head. The encoder weights are fine-tuned (not frozen) — this is unlike ELMo, where embeddings were frozen features.</p>
+
+<table>
+<tr><th>Task Type</th><th>Input</th><th>Output Head</th><th>Example Tasks</th></tr>
+<tr><td>Sentence classification</td><td>[CLS] sentence [SEP]</td><td>Linear layer on CLS token: 768 → num_classes</td><td>SST-2 (sentiment), CoLA (grammar), MNLI (NLI)</td></tr>
+<tr><td>Sentence-pair classification</td><td>[CLS] sent_A [SEP] sent_B [SEP]</td><td>Linear layer on CLS token: 768 → 2</td><td>QQP (duplicate questions), STS-B (similarity), QNLI</td></tr>
+<tr><td>Token classification (NER)</td><td>[CLS] token_1 ... token_n [SEP]</td><td>Linear on every token: 768 → num_labels per position</td><td>CoNLL-2003 NER, chunking, POS tagging</td></tr>
+<tr><td>Extractive QA</td><td>[CLS] question [SEP] passage [SEP]</td><td>Two linear layers on all tokens: 768 → 1 (start logit), 768 → 1 (end logit). Argmax over start and end positions gives the answer span.</td><td>SQuAD 1.1, SQuAD 2.0</td></tr>
+</table>
+
+<h3>What Changes During Fine-Tuning?</h3>
+
+<div class="diff-box">
+<span class="ctx">  Pre-training:                                Fine-tuning:</span>
+<span class="rem">- Input: random MLM + NSP pairs             </span><span class="add">+ Input: task-specific (labeled examples)  </span>
+<span class="rem">- Output: 30,522-class softmax (MLM)        </span><span class="add">+ Output: task head (2 or few classes)     </span>
+<span class="rem">- Loss: MLM cross-entropy + NSP BCE        </span><span class="add">+ Loss: task CE (no MLM, no NSP)           </span>
+<span class="ctx">  Encoder weights: UPDATED                    Encoder weights: UPDATED (same operation)</span>
+<span class="rem">- Learning rate: 1e-4                       </span><span class="add">+ Learning rate: 2e-5 to 5e-5 (much lower)</span>
+<span class="rem">- Steps: 1M (pre-train)                     </span><span class="add">+ Steps: 3–10 epochs on task data          </span>
+</div>
+
+<p>Typical fine-tuning converges in 3 epochs on a task with ~10K–100K examples. The pre-trained weights provide a strong initialization so little data is needed.</p>
+
+<!-- ── S8 ── -->
+<h2 id="s8">8. Training Details</h2>
+
+<table>
+<tr><th>Detail</th><th>BERT-Base</th><th>BERT-Large</th></tr>
+<tr><td>Corpus</td><td colspan="2">BookCorpus (800M words) + English Wikipedia (2.5B words) = 3.3B words total</td></tr>
+<tr><td>Vocab size</td><td colspan="2">30,522 WordPiece tokens</td></tr>
+<tr><td>Max sequence length</td><td colspan="2">512 tokens (90% trained on 128 tokens first, then 512)</td></tr>
+<tr><td>Batch size</td><td colspan="2">256 sequences × 512 tokens = 131,072 tokens per batch</td></tr>
+<tr><td>Pre-training steps</td><td colspan="2">1,000,000 steps (~40 epochs over 3.3B word corpus)</td></tr>
+<tr><td>Optimizer</td><td colspan="2">Adam: lr=1e-4, β₁=0.9, β₂=0.999, ε=1e-6</td></tr>
+<tr><td>Learning rate schedule</td><td colspan="2">Linear warmup for first 10,000 steps, then linear decay</td></tr>
+<tr><td>Dropout</td><td colspan="2">0.1 on all layers</td></tr>
+<tr><td>Activation</td><td colspan="2">GELU (not ReLU) — smoother, slightly better in practice</td></tr>
+<tr><td>Hardware</td><td>16 × TPU v3</td><td>64 × TPU v3</td></tr>
+<tr><td>Training time</td><td>4 days</td><td>4 days</td></tr>
+<tr><td>Estimated cost (2018 TPU prices)</td><td>~$7,000</td><td>~$28,000</td></tr>
+</table>
+
+<h3>Two-Phase Training Strategy</h3>
+<p>BERT trains in two phases: 90% of steps use 128-token sequences (fast, large batches), then the remaining 10% use 512-token sequences. Rationale: most of the pre-training signal (learning grammar, word meaning, basic co-occurrence) comes from short sequences and is cheap to extract. The expensive 512-token training mainly adds long-range context understanding.</p>
+
+<h3>GELU Activation</h3>
+<div class="eq">
+  GELU(x) = x · Φ(x)   where Φ(x) is the standard normal CDF
+
+  Approximation:  GELU(x) ≈ 0.5 · x · (1 + tanh(√(2/π) · (x + 0.044715 · x³)))
+
+  vs ReLU: ReLU(x) = max(0, x)  — hard threshold at 0
+  vs GELU: smooth around 0, probabilistic: "allow x to pass with probability Φ(x)"
+</div>
+<p>In practice, GELU outperforms ReLU on language tasks. GPT-1 also used GELU. ReLU was dominant in vision (ResNet). Modern models (GPT-3, LLaMA) use SwiGLU or GeLU variants.</p>
+
+<!-- ── S9 ── -->
+<h2 id="s9">9. Paper Results — Real Numbers</h2>
+
+<h3>GLUE Benchmark (General Language Understanding Evaluation)</h3>
+<table>
+<tr><th>Task</th><th>Metric</th><th>BERT-Base</th><th>BERT-Large</th><th>Previous SOTA</th><th>Human</th></tr>
+<tr><td>MNLI (NLI, 3-class)</td><td>Accuracy</td><td>84.6%</td><td>86.7%</td><td>80.6%</td><td>—</td></tr>
+<tr><td>QQP (Duplicate Qs)</td><td>F1</td><td>71.2</td><td>72.1</td><td>66.5</td><td>—</td></tr>
+<tr><td>QNLI (QA-NLI)</td><td>Accuracy</td><td>90.5%</td><td>92.7%</td><td>80.7%</td><td>—</td></tr>
+<tr><td>SST-2 (Sentiment)</td><td>Accuracy</td><td>93.5%</td><td>94.9%</td><td>96.0% (ULMFiT)</td><td>—</td></tr>
+<tr><td>CoLA (Grammar)</td><td>Matthews Corr.</td><td>52.1</td><td>60.5</td><td>35.0</td><td>—</td></tr>
+<tr><td>STS-B (Similarity)</td><td>Pearson Corr.</td><td>85.8</td><td>86.5</td><td>81.0</td><td>—</td></tr>
+<tr><td>MRPC (Paraphrase)</td><td>F1</td><td>88.9</td><td>89.3</td><td>86.0</td><td>—</td></tr>
+<tr><td><strong>GLUE Average</strong></td><td></td><td><strong>82.1</strong></td><td><strong>80.5→86.7</strong></td><td><strong>72.2</strong></td><td><strong>87.1</strong></td></tr>
+</table>
+<p>BERT improved the previous SOTA by 4.5 GLUE points on average — the largest single-paper jump in GLUE history at that time.</p>
+
+<h3>SQuAD 1.1 (Extractive Question Answering)</h3>
+<table>
+<tr><th>Model</th><th>Dev EM</th><th>Dev F1</th><th>Test EM</th><th>Test F1</th></tr>
+<tr><td>Previous SOTA (ensemble)</td><td>—</td><td>—</td><td>78.0</td><td>86.0</td></tr>
+<tr><td>BERT-Large (single)</td><td>84.1</td><td>90.9</td><td>85.1</td><td>91.8</td></tr>
+<tr><td>BERT-Large (ensemble)</td><td>—</td><td>—</td><td>86.7</td><td>93.2</td></tr>
+<tr><td>Human performance</td><td>—</td><td>—</td><td>82.3</td><td>91.2</td></tr>
+</table>
+<p><strong>BERT surpassed human performance on SQuAD 1.1</strong> (F1: 93.2 vs 91.2). This was the first time a machine exceeded human performance on this benchmark. Caveat: SQuAD 1.1 only requires finding an exact span in the passage; it doesn't require synthesis or reasoning beyond text matching.</p>
+
+<h3>SQuAD 2.0 (with Unanswerable Questions)</h3>
+<table>
+<tr><th>Model</th><th>Dev EM</th><th>Dev F1</th></tr>
+<tr><td>Previous SOTA</td><td>59.1</td><td>62.1</td></tr>
+<tr><td>BERT-Large</td><td>78.7</td><td>81.9</td></tr>
+<tr><td>Human</td><td>86.3</td><td>89.0</td></tr>
+</table>
+
+<h3>CoNLL-2003 Named Entity Recognition</h3>
+<table>
+<tr><th>Model</th><th>Dev F1</th><th>Test F1</th></tr>
+<tr><td>Previous SOTA (ELMo + BiLSTM-CRF)</td><td>—</td><td>92.22</td></tr>
+<tr><td>BERT-Large (fine-tuned)</td><td>96.4</td><td>92.8</td></tr>
+</table>
+
+<!-- ── S10 ── -->
+<h2 id="s10">10. Ablation Studies</h2>
+
+<div class="paper-quote">
+  "We perform ablation experiments over a number of facets of BERT in order to better understand their relative importance."
+  <cite>— Devlin et al., 2018, §5</cite>
+</div>
+
+<table>
+<tr><th>Ablation</th><th>MNLI-m</th><th>SQuAD F1</th><th>Conclusion</th></tr>
+<tr><td>Full BERT-Base</td><td>84.4%</td><td>88.5</td><td>Baseline</td></tr>
+<tr><td>No MLM → Left-to-Right LM (like GPT)</td><td>82.1% (−2.3)</td><td>84.3 (−4.2)</td><td>Bidirectionality critical for QA. Left-to-right Transformer cannot effectively attend to right context needed for answer span detection.</td></tr>
+<tr><td>No NSP (MLM only)</td><td>83.9% (−0.5)</td><td>88.4 (−0.1)</td><td>NSP gives marginal MNLI benefit. RoBERTa later showed it actively hurts. Should be dropped.</td></tr>
+<tr><td>MLM + LTR + No NSP</td><td>82.1%</td><td>84.3</td><td>Both effects compound: bidirectionality is the key, not NSP.</td></tr>
+<tr><td>BiLSTM on top of No-NSP LTR</td><td>82.7%</td><td>85.0</td><td>Adding a BiLSTM post-hoc on a unidirectional Transformer partially recovers bidirectionality but is strictly worse than deep bidirectional pre-training.</td></tr>
+</table>
+
+<h3>Effect of Model Size</h3>
+<table>
+<tr><th>Model</th><th>Layers</th><th>d_model</th><th>Heads</th><th>Params</th><th>MNLI-m</th><th>MRPC</th><th>SST-2</th></tr>
+<tr><td>BERT-Base</td><td>12</td><td>768</td><td>12</td><td>110M</td><td>84.4</td><td>86.7</td><td>92.9</td></tr>
+<tr><td>BERT-Large</td><td>24</td><td>1024</td><td>16</td><td>340M</td><td>86.7</td><td>89.3</td><td>94.9</td></tr>
+<tr><td>BERT-Medium</td><td>8</td><td>512</td><td>8</td><td>41M</td><td>82.6</td><td>86.6</td><td>91.5</td></tr>
+<tr><td>BERT-Small</td><td>4</td><td>512</td><td>8</td><td>29M</td><td>79.9</td><td>83.4</td><td>89.7</td></tr>
+</table>
+<p>Larger is better, consistently, across all tasks. The jump from BERT-Base to BERT-Large (+2.3 on MNLI) was larger than expected and motivated subsequent scaling work (RoBERTa, XLNet, T5).</p>
+
+<!-- ── S11 ── -->
+<h2 id="s11">11. Code from Scratch — Building on Day 1</h2>
+
+<p>This code reuses <code>softmax()</code>, <code>layer_norm()</code>, and <code>positional_encoding()</code> from Day 1. New for Day 2: WordPiece tokenizer simulation, bidirectional (no-mask) attention, MLM masking logic, NSP input construction, and CLS pooling.</p>
+
+<pre><span class="c">#!/usr/bin/env python3
+# Day 2 — BERT: Bidirectional Encoder + MLM + NSP + Fine-tuning
+# Reuses: softmax, layer_norm, positional_encoding from Day 1
+</span>
+<span class="k">import</span> numpy <span class="k">as</span> np
+<span class="k">import</span> random
+np.random.seed(<span class="n">42</span>)
+random.seed(<span class="n">42</span>)
+
+<span class="p">print</span>(<span class="s">"="*60</span>)
+<span class="p">print</span>(<span class="s">"Day 2: BERT — Bidirectional Encoder, MLM, NSP"</span>)
+<span class="p">print</span>(<span class="s">"="*60</span>)
+
+<span class="c"># ── Reused from Day 1 ─────────────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">softmax</span>(x, axis=-<span class="n">1</span>):
+    e = np.exp(x - x.max(axis=axis, keepdims=<span class="k">True</span>))
+    <span class="k">return</span> e / e.sum(axis=axis, keepdims=<span class="k">True</span>)
+
+<span class="k">def</span> <span class="fn">layer_norm</span>(x, eps=<span class="n">1e-6</span>):
+    <span class="k">return</span> (x - x.mean(-<span class="n">1</span>, keepdims=<span class="k">True</span>)) / (x.std(-<span class="n">1</span>, keepdims=<span class="k">True</span>) + eps)
+
+<span class="k">def</span> <span class="fn">gelu</span>(x):
+    <span class="s">"""GELU activation: x · Φ(x). Approximation from the BERT paper."""</span>
+    <span class="k">return</span> <span class="n">0.5</span> * x * (<span class="n">1.0</span> + np.tanh(np.sqrt(<span class="n">2.0</span>/np.pi) * (x + <span class="n">0.044715</span> * x**<span class="n">3</span>)))
+
+<span class="c"># ── BERT Encoder Block (no causal mask — fully bidirectional) ──────────────</span>
+<span class="k">def</span> <span class="fn">bert_attention</span>(X, W_q, W_k, W_v, W_o, n_heads=<span class="n">2</span>, mask=<span class="k">None</span>):
+    <span class="s">"""
+    Multi-head self-attention with NO causal mask (bidirectional).
+    Identical to Day 1 encoder attention.
+    mask: optional boolean array of shape (n, n) — True = ignore position.
+          For BERT, only padding positions are masked (not future tokens).
+    """</span>
+    n, d = X.shape
+    d_head = d // n_heads
+
+    Q = X @ W_q  <span class="c"># (n, d)</span>
+    K = X @ W_k
+    V = X @ W_v
+
+    heads = []
+    <span class="k">for</span> h <span class="k">in</span> range(n_heads):
+        q = Q[:, h*d_head:(h+<span class="n">1</span>)*d_head]  <span class="c"># (n, d_head)</span>
+        k = K[:, h*d_head:(h+<span class="n">1</span>)*d_head]
+        v = V[:, h*d_head:(h+<span class="n">1</span>)*d_head]
+
+        scores = q @ k.T / np.sqrt(d_head)  <span class="c"># (n, n)</span>
+        <span class="c"># BERT: mask only PAD tokens (no future masking)</span>
+        <span class="k">if</span> mask <span class="k">is not None</span>:
+            scores[mask] = -<span class="n">1e9</span>
+        attn = softmax(scores)               <span class="c"># (n, n) — all tokens attend all tokens</span>
+        heads.append(attn @ v)               <span class="c"># (n, d_head)</span>
+
+    concat = np.concatenate(heads, axis=-<span class="n">1</span>)  <span class="c"># (n, d)</span>
+    <span class="k">return</span> concat @ W_o                       <span class="c"># (n, d)</span>
+
+<span class="k">def</span> <span class="fn">bert_block</span>(X, Wq, Wk, Wv, Wo, W1, W2, b1, b2, mask=<span class="k">None</span>):
+    <span class="s">"""Post-LayerNorm BERT encoder block (same as Day 1 encoder).
+    Input: X (n × d). Output: same shape."""</span>
+    <span class="c"># Self-attention sub-layer</span>
+    attn_out = bert_attention(X, Wq, Wk, Wv, Wo, mask=mask)
+    X = layer_norm(X + attn_out)     <span class="c"># residual + LN</span>
+    <span class="c"># FFN sub-layer: GELU instead of ReLU</span>
+    ffn_out = gelu(X @ W1 + b1) @ W2 + b2
+    X = layer_norm(X + ffn_out)      <span class="c"># residual + LN</span>
+    <span class="k">return</span> X
+
+<span class="p">print</span>(<span class="s">"\n── GELU vs ReLU comparison ───────────────────────────────"</span>)
+x_vals = np.array([-<span class="n">2.0</span>, -<span class="n">1.0</span>, -<span class="n">0.5</span>, <span class="n">0.0</span>, <span class="n">0.5</span>, <span class="n">1.0</span>, <span class="n">2.0</span>])
+relu_vals = np.maximum(<span class="n">0</span>, x_vals)
+gelu_vals = gelu(x_vals)
+<span class="p">print</span>(<span class="s">f"{'x':>6}  {'ReLU':>8}  {'GELU':>8}"</span>)
+<span class="k">for</span> x, r, g <span class="k">in</span> zip(x_vals, relu_vals, gelu_vals):
+    <span class="p">print</span>(<span class="s">f"{x:6.1f}  {r:8.4f}  {g:8.4f}"</span>)
+
+<span class="c"># ── Minimal WordPiece-style tokenizer ──────────────────────────────────────</span>
+<span class="c"># Real BERT uses a 30,522-token vocabulary. Here we simulate the key ideas.</span>
+VOCAB = {
+    <span class="s">"[PAD]"</span>:<span class="n">0</span>, <span class="s">"[UNK]"</span>:<span class="n">1</span>, <span class="s">"[CLS]"</span>:<span class="n">2</span>, <span class="s">"[SEP]"</span>:<span class="n">3</span>, <span class="s">"[MASK]"</span>:<span class="n">4</span>,
+    <span class="s">"i"</span>:<span class="n">5</span>, <span class="s">"love"</span>:<span class="n">6</span>, <span class="s">"this"</span>:<span class="n">7</span>, <span class="s">"movie"</span>:<span class="n">8</span>, <span class="s">"it"</span>:<span class="n">9</span>,
+    <span class="s">"was"</span>:<span class="n">10</span>, <span class="s">"great"</span>:<span class="n">11</span>, <span class="s">"the"</span>:<span class="n">12</span>, <span class="s">"acting"</span>:<span class="n">13</span>, <span class="s">"is"</span>:<span class="n">14</span>,
+    <span class="s">"terrible"</span>:<span class="n">15</span>, <span class="s">"a"</span>:<span class="n">16</span>, <span class="s">"waste"</span>:<span class="n">17</span>, <span class="s">"of"</span>:<span class="n">18</span>, <span class="s">"time"</span>:<span class="n">19</span>,
+}
+ID_TO_TOKEN = {v: k <span class="k">for</span> k, v <span class="k">in</span> VOCAB.items()}
+
+<span class="k">def</span> <span class="fn">tokenize</span>(text: str) -> list:
+    tokens = [<span class="s">"[CLS]"</span>]
+    <span class="k">for</span> word <span class="k">in</span> text.lower().split():
+        tokens.append(VOCAB.get(word, <span class="n">1</span>))  <span class="c"># UNK if not in vocab</span>
+    tokens.append(<span class="s">"[SEP]"</span>)
+    <span class="k">return</span> [VOCAB.get(t, t) <span class="k">if</span> isinstance(t, str) <span class="k">else</span> t <span class="k">for</span> t <span class="k">in</span> tokens]
+
+<span class="c"># ── MLM Masking Logic ──────────────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">apply_mlm_mask</span>(token_ids: list, mask_prob=<span class="n">0.15</span>) -> tuple:
+    <span class="s">"""
+    BERT MLM procedure:
+    - Select 15% of non-special tokens
+    - 80% → [MASK], 10% → random token, 10% → unchanged
+    Returns: (masked_ids, labels)
+      labels[i] = original token id if position was selected, else -100 (ignored in loss)
+    """</span>
+    special = {VOCAB[<span class="s">"[CLS]"</span>], VOCAB[<span class="s">"[SEP]"</span>], VOCAB[<span class="s">"[PAD]"</span>]}
+    masked = list(token_ids)
+    labels = [-<span class="n">100</span>] * len(token_ids)  <span class="c"># -100 = ignore in loss</span>
+
+    candidates = [i <span class="k">for</span> i, t <span class="k">in</span> enumerate(token_ids) <span class="k">if</span> t <span class="k">not</span> <span class="k">in</span> special]
+    n_mask = max(<span class="n">1</span>, int(len(candidates) * mask_prob))
+    selected = random.sample(candidates, n_mask)
+
+    <span class="k">for</span> idx <span class="k">in</span> selected:
+        labels[idx] = token_ids[idx]   <span class="c"># store original for loss</span>
+        r = random.random()
+        <span class="k">if</span> r < <span class="n">0.80</span>:
+            masked[idx] = VOCAB[<span class="s">"[MASK]"</span>]  <span class="c"># 80%: replace with [MASK]</span>
+        <span class="k">elif</span> r < <span class="n">0.90</span>:
+            masked[idx] = random.choice(list(VOCAB.values()))  <span class="c"># 10%: random token</span>
+        <span class="c"># else: 10%: keep original (labels still set, so loss still applies)</span>
+
+    <span class="k">return</span> masked, labels
+
+<span class="p">print</span>(<span class="s">"\n── MLM Masking Demo ──────────────────────────────────────"</span>)
+sent = <span class="s">"i love this movie it was great"</span>
+token_ids = tokenize(sent)
+<span class="p">print</span>(<span class="s">f"Original tokens: {[ID_TO_TOKEN.get(t,'?') for t in token_ids]}"</span>)
+<span class="p">print</span>(<span class="s">f"Original IDs:    {token_ids}"</span>)
+
+masked_ids, labels = apply_mlm_mask(token_ids, mask_prob=<span class="n">0.15</span>)
+<span class="p">print</span>(<span class="s">f"Masked tokens:   {[ID_TO_TOKEN.get(t,'?') for t in masked_ids]}"</span>)
+<span class="p">print</span>(<span class="s">f"MLM labels:      {[ID_TO_TOKEN.get(l,'—') if l != -100 else '—' for l in labels]}"</span>)
+<span class="p">print</span>(<span class="s">f"  (—= not selected for MLM loss; token name = must predict)"</span>)
+
+<span class="c"># ── NSP Input Construction ─────────────────────────────────────────────────</span>
+<span class="k">def</span> <span class="fn">build_nsp_input</span>(sent_a: str, sent_b: str, is_next: bool) -> dict:
+    <span class="s">"""
+    Build [CLS] sentA [SEP] sentB [SEP] with segment IDs.
+    Returns dict with token_ids, segment_ids, label.
+    """</span>
+    tokens_a = [VOCAB.get(w, <span class="n">1</span>) <span class="k">for</span> w <span class="k">in</span> sent_a.lower().split()]
+    tokens_b = [VOCAB.get(w, <span class="n">1</span>) <span class="k">for</span> w <span class="k">in</span> sent_b.lower().split()]
+
+    token_ids   = [VOCAB[<span class="s">"[CLS]"</span>]] + tokens_a + [VOCAB[<span class="s">"[SEP]"</span>]] + tokens_b + [VOCAB[<span class="s">"[SEP]"</span>]]
+    segment_ids = [<span class="n">0</span>] * (<span class="n">1</span> + len(tokens_a) + <span class="n">1</span>) + [<span class="n">1</span>] * (len(tokens_b) + <span class="n">1</span>)
+
+    <span class="k">return</span> {<span class="s">"token_ids"</span>: token_ids, <span class="s">"segment_ids"</span>: segment_ids, <span class="s">"label"</span>: <span class="n">1</span> <span class="k">if</span> is_next <span class="k">else</span> <span class="n">0</span>}
+
+<span class="p">print</span>(<span class="s">"\n── NSP Input Construction ────────────────────────────────"</span>)
+nsp_pos = build_nsp_input(<span class="s">"i love this movie"</span>, <span class="s">"it was great"</span>, is_next=<span class="k">True</span>)
+nsp_neg = build_nsp_input(<span class="s">"i love this movie"</span>, <span class="s">"a waste of time"</span>, is_next=<span class="k">False</span>)
+<span class="k">for</span> name, ex <span class="k">in</span> [(<span class="s">"IsNext"</span>, nsp_pos), (<span class="s">"NotNext"</span>, nsp_neg)]:
+    toks = [ID_TO_TOKEN.get(t, <span class="s">'?'</span>) <span class="k">for</span> t <span class="k">in</span> ex[<span class="s">'token_ids'</span>]]
+    segs = ex[<span class="s">'segment_ids'</span>]
+    <span class="p">print</span>(<span class="s">f"  {name} (label={ex['label']})"</span>)
+    <span class="p">print</span>(<span class="s">f"  Tokens:   {toks}"</span>)
+    <span class="p">print</span>(<span class="s">f"  Segments: {segs}"</span>)
+
+<span class="c"># ── Forward pass: tiny BERT ────────────────────────────────────────────────</span>
+d, n_heads, d_ff = <span class="n">8</span>, <span class="n">2</span>, <span class="n">16</span>  <span class="c"># toy dimensions (real BERT: d=768, heads=12, d_ff=3072)</span>
+n = len(masked_ids)           <span class="c"># sequence length</span>
+
+<span class="c"># Random init (real BERT loads pre-trained weights)</span>
+np.random.seed(<span class="n">0</span>)
+embed = np.random.randn(len(VOCAB), d) * <span class="n">0.02</span>
+pos_embed = np.random.randn(<span class="n">20</span>, d) * <span class="n">0.02</span>   <span class="c"># learned position embeddings</span>
+seg_embed = np.random.randn(<span class="n">2</span>, d) * <span class="n">0.02</span>    <span class="c"># segment A (0) vs B (1)</span>
+
+<span class="c"># Encoder weights (one layer for demo)</span>
+Wq = np.random.randn(d, d) * <span class="n">0.02</span>
+Wk = np.random.randn(d, d) * <span class="n">0.02</span>
+Wv = np.random.randn(d, d) * <span class="n">0.02</span>
+Wo = np.random.randn(d, d) * <span class="n">0.02</span>
+W1 = np.random.randn(d, d_ff) * <span class="n">0.02</span>; b1 = np.zeros(d_ff)
+W2 = np.random.randn(d_ff, d) * <span class="n">0.02</span>; b2 = np.zeros(d)
+
+<span class="c"># Build input embedding: token + position + segment</span>
+segment_ids = [<span class="n">0</span>] * n  <span class="c"># single sentence, all seg A</span>
+X = (embed[masked_ids]             <span class="c"># token embeddings</span>
+   + pos_embed[np.arange(n)]       <span class="c"># position embeddings (learned)</span>
+   + seg_embed[segment_ids])       <span class="c"># segment embeddings</span>
+
+<span class="c"># One BERT encoder block (no causal mask — bidirectional)</span>
+H = bert_block(X, Wq, Wk, Wv, Wo, W1, W2, b1, b2, mask=<span class="k">None</span>)
+
+<span class="c"># CLS pooling: take hidden state at position 0</span>
+cls_hidden = H[<span class="n">0</span>]  <span class="c"># shape (d,)</span>
+
+<span class="p">print</span>(<span class="s">f"\n── Tiny BERT Forward Pass ────────────────────────────────"</span>)
+<span class="p">print</span>(<span class="s">f"  Input:      {n} tokens × d={d}"</span>)
+<span class="p">print</span>(<span class="s">f"  After block: H.shape = {H.shape}"</span>)
+<span class="p">print</span>(<span class="s">f"  CLS hidden (position 0): {cls_hidden.round(3)}"</span>)
+<span class="p">print</span>(<span class="s">f"  CLS vector norm: {np.linalg.norm(cls_hidden):.3f}"</span>)
+<span class="p">print</span>(<span class="s">f"  → In fine-tuning: linear(d→num_classes) applied to CLS"</span>)
+<span class="p">print</span>(<span class="s">f"  → For token tasks: linear(d→num_labels) applied to each position"</span>)
+
+<span class="c"># ── Attention visualisation: which tokens attend to which? ─────────────────</span>
+<span class="p">print</span>(<span class="s">"\n── Bidirectional Attention Weights (Head 0) ──────────────"</span>)
+q = (X @ Wq)[:, :<span class="n">4</span>]  <span class="c"># first head</span>
+k = (X @ Wk)[:, :<span class="n">4</span>]
+scores = q @ k.T / np.sqrt(<span class="n">4</span>)
+attn = softmax(scores)
+tokens_str = [ID_TO_TOKEN.get(t, <span class="s">'?'</span>) <span class="k">for</span> t <span class="k">in</span> masked_ids]
+header = <span class="s">f"{'':>10}"</span> + <span class="s">""</span>.join(<span class="s">f"{t:>9}"</span> <span class="k">for</span> t <span class="k">in</span> tokens_str)
+<span class="p">print</span>(<span class="s">f"  {header}"</span>)
+<span class="k">for</span> i, row <span class="k">in</span> enumerate(attn):
+    vals = <span class="s">""</span>.join(<span class="s">f"{v:9.2f}"</span> <span class="k">for</span> v <span class="k">in</span> row)
+    <span class="p">print</span>(<span class="s">f"  {tokens_str[i]:>10}{vals}"</span>)
+<span class="p">print</span>(<span class="s">"  (All tokens attend all tokens — bidirectional, no zeros forced to -inf)"</span>)
+</pre>
+
+<!-- ── S12 ── -->
+<h2 id="s12">12. Cross-Topic Connections</h2>
+
+<table>
+<tr><th>Concept</th><th>First in Curriculum</th><th>BERT Version</th><th>What Comes After</th></tr>
+<tr><td>Scaled dot-product attention</td><td>Day 1, encoder</td><td>Identical. Applied without causal mask. Every token attends every token at every layer.</td><td>RoBERTa (more data + no NSP), ALBERT (parameter sharing), DistilBERT (knowledge distillation to 66M params).</td></tr>
+<tr><td>Encoder-only architecture</td><td>Day 1, left stack</td><td>BERT IS the encoder stack from Day 1. No decoder added.</td><td>RoBERTa, XLM-R (multilingual), Legal-BERT, SciBERT, BioBERT — all encoder-only, domain-adapted.</td></tr>
+<tr><td>Positional encoding</td><td>Day 1, sinusoidal</td><td>BERT uses learned positional embeddings (not sinusoidal). A 512×768 matrix learned from data.</td><td>RoPE (rotary position embeddings) in LLaMA. ALiBi in MPT. No position embeddings in some vision Transformers.</td></tr>
+<tr><td>Pre-training → fine-tuning</td><td>Day 3 (GPT-1) — but BERT published concurrently</td><td>MLM + NSP pre-training, then fine-tuned with labeled data. Only output head changes.</td><td>BERT popularised this 2-stage paradigm for understanding tasks. GPT-3 (Day 5) showed prompting can replace fine-tuning.</td></tr>
+<tr><td>Unidirectional vs bidirectional</td><td>Day 3 (GPT-1, causal)</td><td>BERT vs GPT is the defining axis: encoder (bidirectional, understanding) vs decoder (unidirectional, generation).</td><td>T5 (Day later): encoder-decoder. GPT-4: decoder only but large enough to compensate. Claude: decoder only.</td></tr>
+<tr><td>GELU activation</td><td>Day 1 mentions ReLU in FFN</td><td>BERT uses GELU. Better than ReLU on language tasks — smooth around 0.</td><td>GPT-3, LLaMA all use GELU or its variants (SiLU, SwiGLU). ReLU now rare in LLMs.</td></tr>
+</table>
+
+<div class="callout green">
+  <strong>🔗 BERT vs GPT: Two Paradigms That Still Define the Field</strong>
+  <br/>The BERT/GPT split is still the fundamental fork in modern NLP. BERT-style encoders dominate search (Google), semantic similarity, NER, classification — tasks where you need to UNDERSTAND a fixed input. GPT-style decoders dominate generation (ChatGPT, Claude, Gemini) — tasks where you need to PRODUCE text. The T5 and BART models tried to unify both as encoder-decoders. But as GPT-3 (Day 5) proved, a big enough decoder can also do understanding tasks via in-context learning, which is why GPT won the "which paradigm is better?" debate by sheer scale.
+</div>
+
+<!-- ── S13 ── -->
+<h2 id="s13">13. Self-Check Questions</h2>
+
+<div class="callout purple">
+<strong>Conceptual</strong>
+<p><strong>Q1.</strong> Explain why you can't train a standard left-to-right Transformer bidirectionally by just removing the causal mask and predicting the next token. What happens to the training signal? What does BERT do instead?</p>
+
+<p><strong>Q2.</strong> The 80/10/10 split in MLM masking is a specific design choice. What problem does the 10% "keep original" case solve? What problem does the 10% "random token" case solve? What would happen if you used 100/0/0 (always replace with [MASK])?</p>
+
+<p><strong>Q3.</strong> NSP was later shown (by RoBERTa) to hurt performance. Why might that be? What's wrong with using randomly selected sentences as negative examples for NSP?</p>
+</div>
+
+<div class="callout orange">
+<strong>Numerical</strong>
+<p><strong>Q4.</strong> For a BERT-Base model with d_model=768, 12 heads, and a sequence length of 512 tokens: what is the size (in bytes) of the attention weight matrix for a single head in a single layer? For all 12 heads in all 12 layers combined, at float32 (4 bytes per element)?</p>
+<p><em>Answer:</em> Per head: 512 × 512 = 262,144 elements. All heads, all layers: 262,144 × 12 × 12 = 37,748,736 elements × 4 bytes = 150.9 MB — just for attention weights per forward pass.</p>
+
+<p><strong>Q5.</strong> In a BERT fine-tuning setup for extractive QA (SQuAD), the model receives [CLS] question [SEP] passage [SEP] with total length 384 tokens. The output head applies two linear transformations (768→1 each) to predict start and end positions. How many parameters does this QA head add on top of BERT-Base (110M)?</p>
+<p><em>Answer:</em> Two linear layers: 768×1 + 768×1 = 1,536 parameters (plus 2 biases = 1,538). The QA head adds only 0.0014% of BERT-Base's parameter count. This is the "minimal output head" claim.</p>
+</div>
+
+<div class="footer">
+  AI Research · Day 2 · BERT · Devlin et al. 2018 · Builds on Day 1 (Transformer Encoder)<br/>
+  Next: <strong>Day 3 — GPT-1: Improving Language Understanding by Generative Pre-Training</strong>
+</div>
+
+</div></body></html>
